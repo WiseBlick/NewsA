@@ -1,0 +1,15 @@
+# Pytest cache
+.pytest_cache/
+
+# Python compilation files
+__pycache__/
+*.pyc
+
+# Log files
+*.log
+
+# Virtual environment
+venv/
+
+# Environment variables (API keys, secrets, configs)
+.env
