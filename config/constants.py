@@ -1,16 +1,24 @@
-ALL_CATEGORIES = [
+CATEGORIES = [
     "business", "entertainment", "general",
     "health", "science", "sports", "technology"
-]
+    ]
 SORTED_BY = {
+    "not": "Without sorting",
     "relevancy": "Relevancy   -   === This sort may not give all the news ===",
     "popularity": "Popularity   -  === This sort may not find news ===",
     "publishedAt": "Published at",
     }
 
+DATA_RANGE = {
+    "not": "Search all dates",
+    "1": "Last day",
+    "2": "Last week",
+    "3": "last 30 days",
+    }
 BLOCKED = ["Russian"]
 
 COUNTRIES = {
+    "not": "All country",
     "ar": "Argentina",
     "at": "Austria",
     "au": "Australia",
@@ -32,7 +40,7 @@ COUNTRIES = {
     "kr": "South Korea",
     "lt": "Lithuania",
     "lv": "Latvia",
-    "ru": "Russian",
+    "ru": "Russian [BLOCKED]",
     "no": "Norway",
     "pl": "Poland",
     "se": "Sweden",
@@ -40,8 +48,9 @@ COUNTRIES = {
     "tw": "Taiwan",
     "ua": "Ukraine",
     "us": "United States",
-}
+    }
 LANGUAGES = {
+    "not": "All languages",
     "ar": "Arabic",
     "de": "German",
     "en": "English",
@@ -52,10 +61,12 @@ LANGUAGES = {
     "nl": "Dutch",
     "no": "Norwegian",
     "pt": "Portuguese",
-    "ru": "Russian",
+    "ru": "Russian [BLOCKED]",
     "sv": "Swedish",
     "ud": "Urdu",
     "zh": "Chinese"
 }
 COUNTRIES_LIST = list(COUNTRIES.items())
 LANGUAGES_LIST = list(LANGUAGES.items())
+SORTED_BY_LIST = list(SORTED_BY.items())
+DATA_RANGE_LIST = list(DATA_RANGE.items())

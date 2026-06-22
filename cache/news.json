@@ -1,176 +1,228 @@
 {
   "status": "ok",
-  "totalResults": 29,
-  "category": "entertainment",
+  "totalResults": 52603,
+  "category": null,
   "articles": [
     {
       "source": {
-        "id": null,
-        "name": "Variety"
+        "id": "the-verge",
+        "name": "The Verge"
       },
-      "author": "Brian Steinberg",
-      "title": "Scott Pelley Presses Paramount to Remove CBS News Chief Bari Weiss: ‘CBS News Is on Fire’ - Variety",
-      "description": "Scott Pelley Presses Paramount to Remove CBS News Chief Bari Weiss: 'CBS News is On Fire'",
-      "url": "https://variety.com/2026/tv/news/scott-pelley-paramount-remove-cbs-news-bari-weiss-1236768762/",
-      "urlToImage": "https://variety.com/wp-content/uploads/2026/06/Scott-Pelley.jpg?w=1000&h=563&crop=1",
-      "publishedAt": "2026-06-07T11:11:00Z",
-      "content": "Former “60 Minutes” correspondent Scott Pelleysuggested in an interview with The New York Times that CBS News parent Paramount Skydance remove Bari Weiss as the leader of the news division, alleging … [+5516 chars]"
+      "author": "Dominic Preston",
+      "title": "T1 Phone PR firm is ‘not assisting Trump Mobile any further’",
+      "description": "Where's the Trump phone? We're going to keep talking about it every week. We don't have the phones we preordered yet, but this week we received unexpected news from Trump Mobile's media relations manager. If you've been following my reporting on the Trump pho…",
+      "url": "https://www.theverge.com/gadgets/952274/t1-phone-pr-firm-not-assisting-trump-mobile-any-further",
+      "urlToImage": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/04/trump-mobile-t1-phone-redesign-website-2026.jpg?quality=90&strip=all&crop=0%2C10.732984293194%2C100%2C78.534031413613&w=1200",
+      "publishedAt": "2026-06-18T17:40:47Z",
+      "content": "<ul><li></li><li></li><li></li></ul>\r\nTrump Mobile will have to talk to the press itself now.\r\nTrump Mobile will have to talk to the press itself now.\r\nby\r\nDominic PrestonClose\r\nPosts from this autho… [+2881 chars]"
+    },
+    {
+      "source": {
+        "id": "the-verge",
+        "name": "The Verge"
+      },
+      "author": "Allison Johnson",
+      "title": "I held the Trump phone",
+      "description": "Where's the Trump phone? We're going to keep talking about it every week. We've reached out, as usual, to ask about the Trump phone's whereabouts. We don't have the phones we preordered yet, but this week included an unexpected in-person encounter with the T1…",
+      "url": "https://www.theverge.com/tech/948464/trump-phone-t1-hands-on",
+      "urlToImage": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/06/268588_I_held_trump_phone_CVirginia.jpg?quality=90&strip=all&crop=0%2C10.732984293194%2C100%2C78.534031413613&w=1200",
+      "publishedAt": "2026-06-12T16:05:34Z",
+      "content": "<ul><li></li><li></li></ul>\r\nIts a midrange Android phone, alright.\r\nIts a midrange Android phone, alright.\r\nby\r\nAllison JohnsonClose\r\nPosts from this author will be added to your daily email digest … [+3354 chars]"
+    },
+    {
+      "source": {
+        "id": "the-verge",
+        "name": "The Verge"
+      },
+      "author": "Gaby Del Valle",
+      "title": "Trump goes after green cards",
+      "description": "On the Friday before Memorial Day, on the eve of a long weekend, the Trump administration announced that it was further gutting legal immigration. The Department of Homeland Security didn't use this language. \"This policy allows our immigration system to func…",
+      "url": "https://www.theverge.com/policy/941734/trump-green-cards-adjustment-of-status-uscis",
+      "urlToImage": "https://platform.theverge.com/wp-content/uploads/sites/2/2025/05/STK175_DONALD_TRUMP_CVIRGINIA_C.jpg?quality=90&strip=all&crop=0%2C10.732984293194%2C100%2C78.534031413613&w=1200",
+      "publishedAt": "2026-06-02T16:25:45Z",
+      "content": "<ul><li></li><li></li><li></li></ul>\r\nA recently announced and then backtracked immigration policy causes chaos among H-1Bs and other legal immigrants.\r\nA recently announced and then backtracked immi… [+9920 chars]"
+    },
+    {
+      "source": {
+        "id": "the-verge",
+        "name": "The Verge"
+      },
+      "author": "Dominic Preston",
+      "title": "Why isn’t the Trump phone made in the USA?",
+      "description": "Where's the Trump phone? We're going to keep talking about it every week. We've reached out, as usual, to ask about the Trump phone's whereabouts. This week, I'm investigating where it might have been built - and why it definitely wasn't the US. Almost a year…",
+      "url": "https://www.theverge.com/tech/943852/trump-phone-made-in-the-usa-ftc-assembled-china",
+      "urlToImage": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/04/trump-mobile-t1-phone-redesign-website-2026.jpg?quality=90&strip=all&crop=0%2C10.732984293194%2C100%2C78.534031413613&w=1200",
+      "publishedAt": "2026-06-05T13:33:12Z",
+      "content": "<ul><li></li><li></li><li></li></ul>\r\nThe T1 Phone is only assembled in the US. Making it here would take a miracle.\r\nThe T1 Phone is only assembled in the US. Making it here would take a miracle.\r\nb… [+10011 chars]"
+    },
+    {
+      "source": {
+        "id": "the-verge",
+        "name": "The Verge"
+      },
+      "author": "Dominic Preston",
+      "title": "Happy birthday to the Trump phone",
+      "description": "From the day it was announced, on June 16th, 2025, the Trump phone sounded ridiculous. The T1 Phone 8002 (gold version), as it was officially called, was a combination of contradictory specs, product images that were clearly not photographs of a real phone, a…",
+      "url": "https://www.theverge.com/policy/949093/trump-mobile-t1-phone-one-year-anniversary",
+      "urlToImage": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/06/268568_Trump_phone_1_year_AKRALES3.jpg?quality=90&strip=all&crop=0%2C10.732984293194%2C100%2C78.534031413613&w=1200",
+      "publishedAt": "2026-06-15T14:15:12Z",
+      "content": "<ul><li></li><li></li><li></li></ul>\r\nOne year later, its still unclear if the T1 Phone will ever ship.\r\nby\r\nDominic PrestonClose\r\nPosts from this author will be added to your daily email digest and … [+16462 chars]"
+    },
+    {
+      "source": {
+        "id": "wired",
+        "name": "Wired"
+      },
+      "author": "Dell Cameron",
+      "title": "Trump Risks Key Surveillance Authority Over ‘Unqualified’ Spy-Chief Pick",
+      "description": "US lawmakers are alarmed that Bill Pulte, a housing official with no intelligence experience, is poised to take charge of one of the government's most powerful surveillance tools.",
+      "url": "https://www.wired.com/story/trump-risks-key-surveillance-authority-over-unqualified-spy-chief-pick/",
+      "urlToImage": "https://media.wired.com/photos/6a29b4b1b729b116662a1397/191:100/w_1280,c_limit/security_Pulte_GettyImages-2255395024.jpg",
+      "publishedAt": "2026-06-10T20:28:58Z",
+      "content": "Cornyn said materials from Section 702 generate roughly 60 percent of the Presidents Daily Brief, a figure Senate Judiciary chairman Chuck Grassley has also cited.\r\nSome Republicans dispute the catas… [+3101 chars]"
+    },
+    {
+      "source": {
+        "id": "wired",
+        "name": "Wired"
+      },
+      "author": "Hugo Lowell",
+      "title": "Donald Trump Is Ready for Fight Night. So Are Donors",
+      "description": "The UFC event on the White House's South Lawn is the president's birthday gift to himself. Sources expect it to be a lobbying extravaganza.",
+      "url": "https://www.wired.com/story/donald-trump-ufc-white-house-south-lawn/",
+      "urlToImage": "https://media.wired.com/photos/6a28ec015026ebbd8046b934/191:100/w_1280,c_limit/politics_white_house_ufc.jpg",
+      "publishedAt": "2026-06-10T17:00:00Z",
+      "content": "President Donald Trump is enthralled with the Ultimate Fighting Championship staging an event at the White House on his birthday this weekendin effect his present to himself, since he came up with th… [+3437 chars]"
+    },
+    {
+      "source": {
+        "id": "wired",
+        "name": "Wired"
+      },
+      "author": "Carla Sertin",
+      "title": "The Strait of Hormuz Has Been Closed for 100 Days. Why Aren’t Oil Prices Higher?",
+      "description": "President Donald Trump says a secret mission moved 100 million barrels of oil through the blocked Strait of Hormuz. That number is impossible to verify.",
+      "url": "https://www.wired.com/story/strait-of-hormuz-closed-100-days-why-arent-oil-prices-higher/",
+      "urlToImage": "https://media.wired.com/photos/6a2c7d9320ecb71a19a68777/191:100/w_1280,c_limit/TrumpBarrel_lead.jpg",
+      "publishedAt": "2026-06-14T10:00:00Z",
+      "content": "Last week, President Donald Trump claimed a secret US mission had moved 100 million barrels of oil through the Strait of Hormuz while it was blockaded. The claim landed in an industry already consume… [+3777 chars]"
+    },
+    {
+      "source": {
+        "id": "wired",
+        "name": "Wired"
+      },
+      "author": "Aarian Marshall",
+      "title": "NYC and LA Are Teaming Up to Fight for EVs",
+      "description": "After the Trump administration turned away from electrification, two of the nation’s biggest governments will advocate for more electric vans, police cars, and eventually, snowplows.",
+      "url": "https://www.wired.com/story/nyc-and-la-are-teaming-up-to-fight-for-evs/",
+      "urlToImage": "https://media.wired.com/photos/6a0e0dd7a38dc9cb19f67138/191:100/w_1280,c_limit/NY-LA-Teaming-Up-EVs-Gear-55281267645_f3b617d84a_b.jpg",
+      "publishedAt": "2026-05-21T13:33:42Z",
+      "content": "It is indeed a weird time to be an automaker, as US federal incentives disappear and support dwindles for newer electric-powered cars. Manufacturers would really like to know what the future will be … [+2910 chars]"
+    },
+    {
+      "source": {
+        "id": "wired",
+        "name": "Wired"
+      },
+      "author": "Maxwell Zeff",
+      "title": "The White House Is Making Up Its Rules for AI in Real Time",
+      "description": "Anthropic still can’t distribute Claude Mythos or Fable 5 after running afoul of the Trump administration. But no one can say exactly what the company did wrong.",
+      "url": "https://www.wired.com/story/anthropic-mythos-export-controls-ai-regulations/",
+      "urlToImage": "https://media.wired.com/photos/6a342bff039398b1addb3ba2/191:100/w_1280,c_limit/Model-Behavior-SB.jpg",
+      "publishedAt": "2026-06-18T21:03:43Z",
+      "content": "Its been nearly a week since the Trump administration sent an export control directive to Anthropic, forcing one of the worlds leading AI labs to pull its most advanced models offline. After days of … [+3695 chars]"
+    },
+    {
+      "source": {
+        "id": "bbc-news",
+        "name": "BBC News"
+      },
+      "author": null,
+      "title": "Will Trump invade Cuba?",
+      "description": "The US charges Cuba’s 94-year-old former president Raul Castro with murder.",
+      "url": "https://www.bbc.co.uk/sounds/play/w3ct8lz3?at_campaign=rss",
+      "urlToImage": "https://ichef.bbci.co.uk/images/ic/1024x576/p0j72y80.jpg",
+      "publishedAt": "2026-05-22T00:08:00Z",
+      "content": "Available for over a year\r\nWhat is President Trumps plan for the future of Cuba? His oil blockade has crippled the islands economy and could lead to a humanitarian catastrophe. He has indicted former… [+1952 chars]"
     },
     {
       "source": {
         "id": null,
-        "name": "Daily Beast"
+        "name": "Gizmodo.com"
       },
-      "author": "Tom Sykes",
-      "title": "Ruthless Prince William Reveals Plans to Make Freeloading Cousins Pay Their Way - The Daily Beast",
-      "description": "The heir to the throne kissed Princess Beatrice on the cheek at a wedding on Saturday, but it doesn’t mean they’ve made up.",
-      "url": "https://www.thedailybeast.com/ruthless-prince-william-reveals-plans-to-make-freeloading-cousins-pay-their-way/",
-      "urlToImage": "https://www.thedailybeast.com/resizer/v2/WWQHR6F5XRBFJEK5P7SPJXXMMM.JPG?smart=true&auth=3c1c1c7909617a16007bbe0b6d9800daff603eefbf06e1591aec1643ed30bac1&width=1200&height=630",
-      "publishedAt": "2026-06-07T09:28:00Z",
-      "content": "The sight of Prince William kissing his cousin Princess Beatrice on the cheek at the wedding of Peter Phillips and Harriet Sperling on Saturday has been downplayed by the traditional British media. \r… [+7400 chars]"
+      "author": "Mike Pearl",
+      "title": "Trump Family Reportedly Made About $2.3 Billion on Crypto While Investors Lost About $2.3 Billion on Trump-Related Crypto",
+      "description": "It's nice and symmetrical, and also sad.",
+      "url": "https://gizmodo.com/trump-family-reportedly-made-about-2-3-billion-on-crypto-while-investors-lost-about-2-3-billion-on-trump-related-crypto-2000769825",
+      "urlToImage": "https://gizmodo.com/app/uploads/2025/10/gizmodo-social-1200x675-1.jpg",
+      "publishedAt": "2026-06-10T02:28:38Z",
+      "content": "Cryptocurrency news can be hard to follow. For instance, I recently encountered the term tokenized coin and spiraled until I could calm myself down with a beveragized drink.\r\nBut a new Reuters report… [+2513 chars]"
     },
     {
       "source": {
         "id": null,
-        "name": "TMZ"
+        "name": "Gizmodo.com"
       },
-      "author": "TMZ Staff",
-      "title": "Anna Faris 'Scary Movie' Then And Now: Good Genes or Good Docs?! - TMZ",
-      "description": "Are Anna Faris' looks over the years SCARY-hot?!",
-      "url": "https://www.tmz.com/2026/06/07/anna-faris-good-genes-or-good-docs/",
-      "urlToImage": "https://imagez.tmz.com/image/bb/16by9/2026/06/05/bbaaa7387c5045cb9e4c36868fe45edb_xl.jpg",
-      "publishedAt": "2026-06-07T07:30:10Z",
-      "content": "Are Anna Faris' looks over the years SCARY-hot?!\r\nHere's a 23-year-old Anna in her breakout role as Cindy Campbell, spoofing \"Scream\" in the 2000 comedy hit \"Scary Movie\" (left).\r\nAnd twenty-six year… [+232 chars]"
+      "author": "Ellyn Lapointe",
+      "title": "America’s Solar Just Hit a Critical Milestone That Won’t Make Trump Happy",
+      "description": "Despite the Trump administration's efforts to revitalize domestic coal power, renewables continue to set new records.",
+      "url": "https://gizmodo.com/americas-solar-just-hit-a-critical-milestone-that-wont-make-trump-happy-2000770540",
+      "urlToImage": "https://gizmodo.com/app/uploads/2026/05/solar-farm-1200x675.jpg",
+      "publishedAt": "2026-06-11T20:05:41Z",
+      "content": "In yet another blow to the Trump administration’s energy agenda, solar overtook coal power generation in the U.S. electricity mix for the first month on record in May, according to an analysis publis… [+3086 chars]"
     },
     {
       "source": {
         "id": null,
-        "name": "Variety"
+        "name": "Gizmodo.com"
       },
-      "author": "Chris Willman",
-      "title": "Ariana Grande Setlist: Every Song Played at ‘Eternal Sunshine’ Tour’s Opening Night in Oakland - Yahoo News UK",
-      "description": "After a six-and-a-half-year layoff between tours, Ariana Grande has made a long-awaited return to the concert stage, with her “Eternal Sunshine” tour kicking...",
-      "url": "https://variety.com/2026/music/news/ariana-grande-setlist-eternal-sunshine-tour-opening-night-1236768675/",
-      "urlToImage": "https://s.yimg.com/lo/mysterio/api/b0730f68c6ceed4e9d79d940feb05fc0bab4d5a883ef07bb1ff4bbd857461e7c/lightyear_networkapi/resizefill_w1050_h697;quality_80;format_webp/https:%2F%2Fmedia.zenfs.com%2Fen%2Fvariety.com%2F10d87b083ab48dc1b82856a93b4ad571",
-      "publishedAt": "2026-06-07T05:42:00Z",
-      "content": "After a six-and-a-half-year layoff between tours, Ariana Grande has made a long-awaited return to the concert stage, with her \"Eternal Sunshine\" tour kicking off at the Oakland Arena Saturday night. … [+2654 chars]"
+      "author": "Ece Yildirim",
+      "title": "Trump Admin Takes Equity Stake in IBM and Other Quantum Computing Companies",
+      "description": "The list also include a company that Trump Jr. is invested in.",
+      "url": "https://gizmodo.com/trump-admin-takes-equity-stake-in-ibm-and-other-quantum-computing-companies-2000761959",
+      "urlToImage": "https://gizmodo.com/app/uploads/2026/05/GettyImages-2275855775-1200x675.jpg",
+      "publishedAt": "2026-05-21T19:10:09Z",
+      "content": "After taking equity stakes in chipmakers and rare-earth element miners, the Trump administration has a new industry on its radar: quantum computing.\r\nOn Thursday, the Department of Commerce announced… [+3347 chars]"
     },
     {
       "source": {
         "id": null,
-        "name": "New York Post"
+        "name": "Gizmodo.com"
       },
-      "author": "Adam Silverstein",
-      "title": "Bill Maher says artists quitting Freedom 250 concert makes it look like Dems ‘don’t love America’ - Yahoo",
-      "description": "\"Can’t we all just celebrate America itself and leave Trump out of it?”",
-      "url": "https://nypost.com/2026/06/07/media/bill-maher-says-artists-quitting-freedom-250-concert-makes-it-look-like-dems-dont-love-america/",
-      "urlToImage": "https://s.yimg.com/ny/api/res/1.2/uspecsDove0fxw_iY5.N8Q--/YXBwaWQ9aGlnaGxhbmRlcjt3PTEyMDA7aD04MDA7Y2Y9d2VicA--/https://media.zenfs.com/en/ny_post_articles_869/cfededbc3cabe3c0451e312df83ca437",
-      "publishedAt": "2026-06-07T05:42:00Z",
-      "content": "Bill Maher ripped the musicians who dropped out of the President Trump-affiliated America 250 concert series, arguing the move makes it look like Democrats dont really love America.\r\nThe backlash cam… [+2962 chars]"
+      "author": "Ellyn Lapointe",
+      "title": "Trump Just Lost His War on Wind Energy",
+      "description": "The administration has withdrawn its appeal of a federal court ruling that shot down Trump’s freeze on federal leasing and permitting for wind projects.",
+      "url": "https://gizmodo.com/trump-just-lost-his-war-on-wind-energy-2000772529",
+      "urlToImage": "https://gizmodo.com/app/uploads/2026/06/Power-County-wind-farm-1200x675.jpg",
+      "publishedAt": "2026-06-16T19:45:11Z",
+      "content": "As soon as President Trump started his second term, he declared war on the U.S. wind energy industry. On his very first day in office, he ordered federal agencies to halt permitting and leasing for w… [+3526 chars]"
     },
     {
       "source": {
         "id": null,
-        "name": "Suntimes.com"
+        "name": "Gizmodo.com"
       },
-      "author": "Georgia Nicols",
-      "title": "Horoscope for Sunday, June 07, 2026 - Chicago Sun-Times",
-      "description": null,
-      "url": "https://chicago.suntimes.com/horoscopes/2026/06/07/horoscopes-today-sunday-june-07-2026",
-      "urlToImage": "https://cst.brightspotcdn.com/dims4/default/2145dbd/2147483647/strip/true/crop/870x497+0+67/resize/1461x834!/quality/90/?url=https%3A%2F%2Fchorus-production-cst-web.s3.us-east-1.amazonaws.com%2Fbrightspot%2Fac%2Ffd%2F790f04b15195427014757adc0272%2Fgeorgia-nicols.jpg",
-      "publishedAt": "2026-06-07T05:01:00Z",
-      "content": "Moon Alert\r\nThere are no restrictions to shopping or important decisions today. The moon is in Pisces.\r\nAries (March 21-April 19)\r\n Pay attention to what you say and do today because this is a mildly… [+3965 chars]"
+      "author": "Bruce Gil",
+      "title": "SpaceX’s IPO Could Make Some Trump Administration Officials Even Richer",
+      "description": "Several Trump administration officials held millions in SpaceX and xAI equity ahead of the company’s planned massive IPO.",
+      "url": "https://gizmodo.com/spacexs-ipo-could-make-some-trump-administration-officials-even-richer-2000767020",
+      "urlToImage": "https://gizmodo.com/app/uploads/2026/05/europa-clipper-lifts-off-with-fire-and-smoke-1200x675.jpg",
+      "publishedAt": "2026-06-03T17:40:08Z",
+      "content": "Elon Musk isnt the only person set to get richer when SpaceX goes public next week.\r\nAccording to a Bloomberg report, 10 Trump administration officials disclosed holding millions of dollars in stakes… [+3144 chars]"
     },
     {
       "source": {
         "id": null,
-        "name": "Forbes"
+        "name": "Gizmodo.com"
       },
-      "author": "Tim Lammers",
-      "title": "Why ‘Masters Of The Universe’ Streaming Release Will Likely Echo ‘Project Hail Mary’ - Forbes",
-      "description": "The new He-Man movie \"Masters of the Universe\" is off to a rough start at the box office, which means it may not take the original path to streaming that most Amazon MGM Studios releases do.",
-      "url": "https://www.forbes.com/sites/timlammers/2026/06/06/why-masters-of-the-universe-streaming-release-will-likely-echo-project-hail-mary/",
-      "urlToImage": "https://imageio.forbes.com/specials-images/imageserve/6a24d42081b36e81b3800731/0x0.jpg?format=jpg&crop=1807,1016,x558,y236,safe&height=900&width=1600&fit=bounds",
-      "publishedAt": "2026-06-07T02:37:39Z",
-      "content": "Idris Elba, Nicholas Galitzine and Camila Mendes in \"Masters of the Universe.\"\r\nAmazon MGM Studios\r\nThe new He-Man movie Masters of the Universe is off to a rough start at the box office, which means… [+7481 chars]"
-    },
-    {
-      "source": {
-        "id": null,
-        "name": "Just Jared"
-      },
-      "author": "AJ Pitts",
-      "title": "Callum Turner & Dua Lipa Marry Again In Sicily, Wedding Details Revealed - Just Jared",
-      "description": "Callum Turner and Dua Lipa just said \"I do\" for a second time! The 36-year-old actor and the 30-year-old singer tied the knot in a second ceremony on",
-      "url": "https://www.justjared.com/2026/06/06/callum-turner-dua-lipa-marry-again-in-sicily-wedding-details-revealed/",
-      "urlToImage": "https://www.justjared.com/wp-content/uploads/2026/06/dua-callum-marry-again.jpg",
-      "publishedAt": "2026-06-07T00:19:39Z",
-      "content": "Credit: Backgrid\r\nCallum Turner and Dua Lipa just said “I do” for a second time! \r\nThe 36-year-old actor and the 30-year-old singer tied the knot in a second ceremony on Saturday (June 6) in Sicily, … [+1414 chars]"
-    },
-    {
-      "source": {
-        "id": null,
-        "name": "TribLIVE"
-      },
-      "author": "Mike Palm",
-      "title": "Morgan Wallen cancels 2nd Pittsburgh concert - TribLIVE.com",
-      "description": "A threat of severe weather, that never hit Pittsburgh, prompted the cancellation of the second Morgan Wallen concert Saturday at Acrisure Stadium. While some rain did come through the North Shore in the mid-to-late afternoon, bringing the nearby Pittsburgh Pr…",
-      "url": "https://triblive.com/aande/music/morgan-wallen-cancels-2nd-pittsburgh-concert/",
-      "urlToImage": "https://assets-varnish.triblive.com/2026/06/9647159_web1_ptr-MorganWallen2-060626.jpg",
-      "publishedAt": "2026-06-06T22:56:16Z",
-      "content": "A threat of severe weather, that never hit Pittsburgh, prompted the cancellation of the second Morgan Wallen concert Saturday at Acrisure Stadium.\r\nWhile some rain did come through the North Shore in… [+2355 chars]"
-    },
-    {
-      "source": {
-        "id": "nbc-news",
-        "name": "NBC News"
-      },
-      "author": "Francie Ebert",
-      "title": "Florida police share final report on Hulk Hogan’s cause of death - NBC News",
-      "description": "Terry Bollea — known professionally as Hulk Hogan — died of natural causes, according to a report released Friday by the Clearwater Police Department, concluding its investigation into the July 2025 death of the legendary pro wrestler.",
-      "url": "https://www.nbcnews.com/news/us-news/florida-police-share-final-report-hulk-hogans-cause-death-rcna348805",
-      "urlToImage": "https://media-cldnry.s-nbcnews.com/image/upload/t_nbcnews-fp-1200-630,f_auto,q_auto:best/rockcms/2025-07/250731-hulk-hogan-vl-1217p-0b56d3.jpg",
-      "publishedAt": "2026-06-06T20:38:52Z",
-      "content": "Terry Bollea known professionally as Hulk Hogan died of natural causes, according to a report released Friday by the Clearwater Police Department, concluding its investigation into the July 2025 deat… [+3029 chars]"
-    },
-    {
-      "source": {
-        "id": null,
-        "name": "TVLine"
-      },
-      "author": "Ryan Schwartz",
-      "title": "What To Watch This Week: 50+ Premieres, Finales, And More - TVLine",
-      "description": "TVLine offers a look at the week ahead: A handy roundup of new TV premieres and finales to help you plan your viewing for June 7-13.",
-      "url": "https://www.tvline.com/2185105/what-to-watch-week-of-june-7-2026-tv-shows-movies/",
-      "urlToImage": "https://www.tvline.com/img/gallery/what-to-watch-week-of-june-7-2026-tv-shows-movies/l-intro-1780431881.jpg",
-      "publishedAt": "2026-06-06T20:00:00Z",
-      "content": "3 p.m. UFL Playoff Game No. 1 (ABC)6 p.m. UFL Playoff Game No. 2 (Fox)6:35 p.m. The Tony Awards: Act One (Pluto TV, hosted by Laura Benanti and Tituss Burgess)8 p.m. The Tony Awards (CBS, hosted by P… [+5735 chars]"
-    },
-    {
-      "source": {
-        "id": null,
-        "name": "Entertainment Weekly"
-      },
-      "author": "https://www.facebook.com/entertainmentweekly",
-      "title": "James Handy's final film scrapped after late actor's murder, producer says - Entertainment Weekly",
-      "description": "A producer of James Handy's final movie project shares that the comedy film has officially been axed after the late actor's killing on June 3.",
-      "url": "https://ew.com/james-handy-final-project-scrapped-after-murder-11992649",
-      "urlToImage": "https://ew.com/thmb/RgNBtYQIEEuXPtxEcXQBWF3UZQQ=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/james-handy-nypd-blue-060626-163b4774590544ff94def2f20038a643.jpg",
-      "publishedAt": "2026-06-06T19:30:48Z",
-      "content": "The final project of late veteran actor James Handy will not be seen by his fans as the project has been scrapped after his death on Wednesday.\r\nHeidi Anderson-Swan, who served as writer and producer… [+3057 chars]"
-    },
-    {
-      "source": {
-        "id": "buzzfeed",
-        "name": "Buzzfeed"
-      },
-      "author": "Larry Fitzmaurice",
-      "title": "Sarah Michelle Gellar's Tribute To Late \"Buffy\" Co-Star Anthony Head Is Absolutely Heartbreaking - BuzzFeed",
-      "description": "\"Tell Giles I figured it out and I’m ok.\"",
-      "url": "https://www.buzzfeed.com/larryfitzmaurice/sarah-michelle-gellar-anthony-head-tribute",
-      "urlToImage": "https://img.buzzfeed.com/buzzfeed-static/static/2026-06/06/16/thumb/X2yiKlDUt.jpg?crop=1672:875;0,332%26downsize=1250:*",
-      "publishedAt": "2026-06-06T18:19:26Z",
-      "content": "by Larry FitzmauriceBuzzFeed\r\nBuzzFeed StaffI'm a writer and editor who lives in Brooklyn, New York, and I've written for a variety of publications across the last 20 years, including The New York Ti… [+78 chars]"
+      "author": "Mike Pearl",
+      "title": "How the New, Qatar-Gifted Air Force One Is Different From the Old Ones",
+      "description": "Trump spoke of his need for a \"plane that’s much newer ​and much better.\" Is it actually better?",
+      "url": "https://gizmodo.com/how-the-new-qatar-gifted-air-force-one-is-different-from-the-old-ones-2000774856",
+      "urlToImage": "https://gizmodo.com/app/uploads/2026/06/GettyImages-2281806667-1200x675.jpg",
+      "publishedAt": "2026-06-20T20:32:04Z",
+      "content": "On the Fourth of July this year, President Trump is planning some kind of flight formation over Washington, D.C. led by Air Force One, which I guess might pass for excitement if you live in Washingto… [+6845 chars]"
     }
   ]
 }

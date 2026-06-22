@@ -85,18 +85,15 @@ class NewsServices:
     
     def form_params(self, **kwargs):
         """Form dict params"""
-        params = {k: v for k, v in kwargs.items() if v is not None}
+        params = {k: v for k, v in kwargs.items() if v is not "not"}
         params["apiKey"] = config.API_KEY
         self.endpoint_url = config.ENDPOINTS[params["endpoint"]]
-
+        
         if params.get("endpoint") == "everything":
-            if params.get("date_range_selection") == 4:
-                del params["date_range_selection"]
-            else:
+            if params.get("date_range_selection"):
                 params["from_date"], params["to_date"] = self.option_date(
                     params.get("date_range_selection", 3)
                     )
-            
         params["page"] = params.get("page", 1)
         self.user_pagesize = params.get("pagesize", 5)
 
@@ -104,10 +101,9 @@ class NewsServices:
         params["pagesize"] = math.ceil(
             self.user_pagesize * (1 + config.NORM_PAGESIZE / 100)
             )
-
         self.params = params
         return self.params
-    
+
     def option_date(self, date_range_selection):
         """Get date range ('from' and 'to') based on user selection"""
         to_date = datetime.now().replace(microsecond=0)
@@ -214,104 +210,19 @@ class NewsServices:
                     values["count_char"] = int(match.group(1))
                     del values["content"]
         return articles
-    
-    def validate_category(self, category_choice):
-        """Return category name if valid"""
-        if not 1 <= category_choice <= len(config.ALL_CATEGORIES):
-                return None
-        return config.ALL_CATEGORIES[category_choice-1]
-    
-    def validate_pagesize(self, pagesize_choice):
-        """Check page size limit"""
-        if not 1 <= pagesize_choice <= config.LIMIT_PAGESIZE:
-                return None
-        return pagesize_choice
-    
-
-    def validate_country(self, country_choice):
-        """Check if country choice is valid"""
-        blocked = None
-        if not 1 <= country_choice <= len(config.COUNTRIES):
-                return None, blocked
-        chosen_key = config.COUNTRIES_LIST[country_choice - 1]
-        blocked = self.check_blocked(chosen_key[1])
-        return chosen_key, blocked
-
-    def validate_language(self, language_choice):
-        """Check if language choice is valid"""
-        blocked = None
-        if not 1 <= language_choice <= len(config.LANGUAGES):
-                return None, blocked
-        chosen_key = config.LANGUAGES_LIST[language_choice - 1]
-        blocked = self.check_blocked(chosen_key[1])
-        return chosen_key, blocked
-    
-    def validate_sorted_by(self, sorted_by_choice):
-        """Check if sorted_by choice is valid"""
-        if not 1 <= sorted_by_choice <= len(config.SORTED_BY):
-                return None
-        chosen_key = tuple(config.SORTED_BY.items())[sorted_by_choice - 1]
-        return chosen_key
-    
-    def validate_from_to_option(self, from_to_option):
-        """Validate date range option (1–4)"""
-        if not 1 <= from_to_option <= 4:
-                return None
-
-        return from_to_option
-    
-    def validate_from(self, date_str: str):
-        """Return parsed date if valid, else False and fixes the date 'from'"""
-        try:
-            date = datetime.fromisoformat(date_str)
-            yesterday = datetime.today().date() - timedelta(days=1)
-            if date.date() > yesterday:
-                return False
-            self.date_from = date
-
-            if date.time() == datetime.min.time():
-                return date.strftime("%Y-%m-%d")
-
-            return date.strftime("%Y-%m-%dT%H:%M:%S")
-        except ValueError:
-            return False
-
-    def validate_to(self, date_str: str):
-        """Return parsed date if valid, else False"""
-        try:
-            date = datetime.fromisoformat(date_str)
-            if not self.date_from:
-                return False
-            if date < self.date_from:
-                return False
-    
-            if date.time() == datetime.min.time():
-                return date.strftime("%Y-%m-%d")
-            
-            return date.strftime("%Y-%m-%dT%H:%M:%S")
-        except ValueError:
-            return False
           
     def check_blocked(self, country):
         """Check if country is blocked"""
         return country in config.BLOCKED
     
-    def clean_query(self, text: str) -> str:
-        """Clean the query string by removing unwanted characters and normalizing spaces"""
-        
-        text = " ".join(text.split())
-        
-        text = re.sub(r"[^a-zA-Z0-9а-яА-Я\s]", "", text)
-        text = text.strip()
-        return text
 
     def format_date(self, date):
         """Format date into a more readable view"""
         date = datetime.fromisoformat(date.replace("Z", "+00:00"))
         return date.strftime("%A, %d %B %Y %H:%M")
     
-    def has_next_or_previous_page(self):
-        """Return True/False if next or previous page is available"""
+    def has_next_or_previous_page(self) -> tuple[bool, bool]:
+        """Return (prev_page, next_page) availability as booleans"""
         prev_page = self.current_page > 1
         next_page = self.total_results >= (self.params.get("pagesize", 5) * (self.current_page) + 1)
         # Show "next" option if one more news is available
