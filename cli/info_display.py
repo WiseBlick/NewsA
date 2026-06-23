@@ -74,5 +74,10 @@ class InfoDisplay():
         print("The 'To' date must be today or any earlier date, "
             "but not earlier than the 'From' date.\n")
 
+    def confirm_delete_news(self) -> None:
+        """Ask user whether to delete all saved news"""
+        print("[1] Delete all saved news")
+        print("[2] Keep saved news and exit")
+
     def test_id(self):
         print("Succes!")

@@ -1,6 +1,5 @@
 import logging
 from .info_display import InfoDisplay
-from backend.service import NewsServices
 from backend.input_parser import InputParser
 from cli import error
 
@@ -8,10 +7,11 @@ from cli import error
 class Interface():
 
 
-    def __init__(self):
+    def __init__(self, service):
         self.display = InfoDisplay()
-        self.service = NewsServices()
         self.parser = InputParser()
+        self.service = service
+        
 
     def ask_with_parse(self, prompt_text: str, parser_name):
         """Template method for interactions"""
@@ -163,22 +163,33 @@ class Interface():
             print(f"Enter 'prev' ← --- Previous page")
         if next_page:
             print(f"Enter 'next' → --- Next page")
-        print(f"Enter exit ✖ --- Exit")
+        
+        print("For save all news and exit enter --- 'save'")
+        print("For exit Enter --- 'exit' ✖")
         
         while True:
             user_input = input("Enter a chosen option: ").strip()
-
-            if user_input == "exit":
-                return "exit"
-
             if user_input == "prev" and prev_page:
-                return "prev"
-
-            if user_input == "next" and next_page:
-                return "next"
-
-            print("⚠️ Invalid option")
-        
+                direction = "prev"
+            elif user_input == "next" and next_page:
+                direction = "next"
+            elif user_input == "exit" or user_input == "save":
+                direction = user_input
+            else:
+                print("⚠️ Invalid option")
+                continue
+            logging.info(f"User chose '{direction}' option.")
+            return direction
+    
+    def ask_delet_saved_news(self):
+        """Asks the user whether to delete all news?"""
+        self.display.confirm_delete_news()
+        choice = self.ask_with_parse(
+            "Enter your answer: ",
+            self.parser.delete_news
+            )
+        return choice
+    
     def test_i(self):
         self.display.test_id()
         print("nice")

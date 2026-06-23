@@ -5,6 +5,7 @@ from datetime import date
 from backend.service import NewsServices
 from cli.interface import Interface
 from cli.info_display import InfoDisplay
+from db.database import NewsStorage
 
 
 class CliApp:
@@ -13,13 +14,15 @@ class CliApp:
     def __init__(self):
         self.service = NewsServices()
         self.display = InfoDisplay()
-        self.interface = Interface()
-    
+        self.db = NewsStorage(self.service)
+        self.interface = Interface(self.service)
+        
     def news_navigation(self):
         """Handle page navigation for news results."""
         page_direction = None
         while True:
             news = self.service.get_news(page_direction)
+            logging.info("Finished get_news method!")
             # TODO: log errors
             if news.get("status") == "error":
                 print("❌ No respounce from server! ❌")
@@ -28,12 +31,19 @@ class CliApp:
                 print("❌ No news found! ❌")
                 break
             if not news:
-                print("❌ Помилка в коді! Такого бути не має ніколи ❌")
+                print("❌ Error in code! This shouldn't happen. ❌")
                 break
+            news = self.service.news_normalization(news)
             self.display_news(news)
-
+            logging.info("Finished display_news method!")
             page_direction = self.interface.get_navigation_input()
             if page_direction == "exit":
+                break
+            if page_direction == "save":
+                added_news, skipped_news = self.db.save_news()
+                print(f"Successfully saved news: {added_news}")
+                if skipped_news > 0:
+                    print(f"Skiped news: {added_news}")
                 break
             else:
                 continue
@@ -43,38 +53,22 @@ class CliApp:
     def display_news(self, news, display_stats=True):
         """
         Display a list of news articles with formatted details.
-
-        Shows source, author, publication date, title, description, 
-        character count (if available), URL, and image. 
-        Optionally displays overall statistics after listing articles.
-        Returns True if articles were displayed, False if no articles found.
         """
-        if not news.get("articles"):
-            print("Error")
-            return False
-        
-        for values in news["articles"]:
-            published = self.service.format_date(values["publishedAt"])
-            author = values["author"] or "Unknown"
-            description = values["description"] or "Missing"
-            image = values["urlToImage"] or "No image"
-            category = news.get("category", None)
-            if values.get('count_char'):
-                count_char = f"+{values['count_char']} chars in this articles"
-            else:
-                count_char = ""
-            print("")
-            if category:
-                print(f"==== {category.capitalize()} ====")
-            print(f"{values['source']['name']} | Author: {author} | Published: {published}")
-            print(f"--- {values['title']} ---")
-            print(f"Description: {description}")
-            print(count_char)
-            print(values["url"])
-            print(image)
+
+        for value in news:
+            if value.get("category"):
+                print(f"==== {value.get("category").capitalize()} ====")
+            print(f"{value['source_name']} | Author: {value['author']}"
+                f"| Published: {value['published_at']}"
+            )
+            print(f"\n--- {value['title']} ---\n")
+            print(f"Description: {value['description']}")
+            print(f"+{value['count_char']} chars in this articles")
+            print(value["url"])
+            print(value['image_url'])
             print("-" * 100)
 
-        print(f"Find: {news["totalResults"]} news, display {len(news["articles"])} news")
+        print(f"Find: {self.service.total_results} news, display {len(news)} news")
         if display_stats:
             self.display_stats()
         return True
@@ -85,8 +79,8 @@ class CliApp:
         print("-" * 100)
         print(f"Current page: {self.service.current_page}---------Total pages: {self.service.total_page}")
         print("-" * 100)
-        print(f"Технічні дані - обіцянок сторінок:{self.service.compensated_total_pages}")
-        print(f"Всього новин у кеші - {self.service.total_news_count}")
+        print(f"Technical data - promised pages:{self.service.compensated_total_pages}")
+        print(f"Total news in cache - {self.service.total_news_count}")
         # DEBUG: tracks number of NewsAPI requests used for pagination logic
         print(self.service.cache.current_query_count)
 
@@ -98,7 +92,8 @@ class CliApp:
         print("Type 2 to show random 3 news!")
         print("Press 3 to view top-news from a chosen category.")
         print("Press 4 to search for top news by keyword.")
-        print("Press 5 to search for all news by keyword.\n")
+        print("Press 5 to search for all news by keyword.")
+        print("Press 6 to show all saved news.\n")
 
     def run(self):
         """Prompt the user to choose which scenario to run."""
@@ -111,25 +106,39 @@ class CliApp:
             elif input_command == "1":
                 # for some testing things
                 logging.info("=====START testing scenario=====")
-                self.interface.ask_language()
+                self.db.save_news()
                 logging.info("=====END testing scenario=====")
             elif input_command == "2":
+                logging.info("=====START scenario №2 random 3 news=====")
                 all_news = self.service.rand_news()
                 for news in all_news:
+                    news = self.service.news_normalization(news)
                     self.display_news(news, display_stats=False)
                 print(self.service.cache.current_query_count)
+                logging.info("=====END scenario №2 random 3 news=====")
 
             elif input_command == "3":
+                logging.info("=====START scenario №3 top-news=====")
                 self.run_top_news()
+                logging.info("=====END scenario №3 top-news=====")
                 
             elif input_command == "4":
+                logging.info("====START scenario №4 top-news by keywords====")
                 self.run_keyword_top_news()
+                logging.info("====END scenario №4 top-news by keywords====")
 
             elif input_command == "5":
+                logging.info("=====START scenario №5 any news=====")
                 self.run_everything_news()
+                logging.info("=====END scenario №5 any news=====")
+
+            elif input_command == "6":
+                logging.info("=====START scenario №6 saved news=====")
+                self.show_saved_news()
+                logging.info("=====END scenario №6 saved news=====")
 
             else:
-                print("❌ Введи щось з можливих варіантів!")
+                print("❌ Enter one of this scenario!")
         return True
                 
     
@@ -145,6 +154,7 @@ class CliApp:
             "country": country
         }
         self.service.create_query(**query_options)
+        logging.info("Succes create query!")
         self.news_navigation()
     
     def run_keyword_top_news(self):
@@ -161,6 +171,7 @@ class CliApp:
             "country": country
         }
         self.service.create_query(**query_options)
+        logging.info("Succes create query!")
         self.news_navigation()
     
     def run_everything_news(self):
@@ -183,10 +194,18 @@ class CliApp:
             query_options["to_date"] = self.interface.ask_date_to()
 
         self.service.create_query(**query_options)
-        
+        logging.info("Succes create query!")
         self.news_navigation()
 
-
+    def show_saved_news(self):
+        """Show all saved news in database"""
+        news = self.db.get_saved_news()
+        self.display_news(news, display_stats=False)
+        choice = self.interface.ask_delet_saved_news()
+        if choice == 1:
+            self.db.delete_saved_news()
+        elif choice == 2:
+            return True
 if __name__ == "__main__":
     cli = CliApp()
 

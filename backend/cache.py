@@ -1,3 +1,4 @@
+import logging
 from pathlib import Path
 import json
 from datetime import date
@@ -34,12 +35,10 @@ class CacheService:
         try:
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(all_news, f, indent=2, ensure_ascii=False)
-            # TODO: information
-            print("News is save!")
+            logging.info(f"News is save!")
             return True
         except Exception as e:
-            # TODO: log errors
-            print(f"❌ Failed to save news: {e}")
+            logging.warning(f"Error: Failed to save news: {e}")
             return False
     
     def get_data_from_cache(self, filename=None):
@@ -65,24 +64,32 @@ class CacheService:
         all_news.setdefault("articles", []).extend(news.get("articles", []))
         return all_news
 
-    def get_current_page_news(self, current_page, user_pagesize, filename=None):
+    def get_current_page_news(
+            self, current_page, user_pagesize, filename=None
+        ):
         """Get news from cache for current page"""
         current_page_news = {}
         path = filename or self.filename
         try:
             with open(path, "r", encoding="utf-8") as f:
                 news = json.load(f)
-        
+
         except FileNotFoundError:
             return {}
         
         end_list = int(current_page * user_pagesize)
         start_list = end_list - user_pagesize
-        current_page_news["articles"] = news.get("articles", [])[start_list:end_list]
+        current_page_news["articles"] = news.get("articles", [])[
+            start_list:end_list
+        ]
         current_page_news["status"] = news.get("status", "error")
         current_page_news["totalResults"] = news.get("totalResults", 0)
         current_page_news["category"] = news.get("category", None)
-
+        logging.info(
+            f"Succes: find some news in cache: {
+                len(current_page_news['articles'])
+            }!"
+        )
         return current_page_news
     
     
@@ -94,19 +101,19 @@ class CacheService:
         if query_count_cache.get("date") != date.today().isoformat():
             query_count_cache["query_count"] = 0
             query_count_cache["date"] = date.today().isoformat()
-        query_count_cache["query_count"] = query_count_cache.get("query_count", 0) + 1
+        query_count_cache["query_count"] = 1 + query_count_cache.get(
+            "query_count", 0
+        )
         
         self.current_query_count = query_count_cache
         path.parent.mkdir(parents=True, exist_ok=True)
         try:
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(query_count_cache, f, indent=2, ensure_ascii=False)
-            # TODO: log information
-            print("Query count is save!")
+            logging.info(f"Query count is save!")
             return True
         except:
-            # TODO: log errors
-            print("Query count is not saved!")
+            logging.warning(f"Error: Query count is not saved!")
             return False
     
    

@@ -1,6 +1,6 @@
 import requests
 import config
-
+import logging
 
 class NewsAPI():
     """
@@ -22,14 +22,15 @@ class NewsAPI():
         response = requests.get(
             url, params=params, timeout=15
         )
+        logging.info("Start request to NewsAPI!")
         try:
             response.raise_for_status()
             news = response.json()
             news["category"] = params.get("category")
         except Exception as e:
-            # TODO: log errors
-            print(f"❌ Error on get data {e}")
+            logging.warning(f"Error on get data from NewsAPI! {e}")
 
+        logging.info("Finished request to NewsAPI!")
         return news
     
     def get_one_top_news(self, category, page):
@@ -51,8 +52,8 @@ class NewsAPI():
             if len(data.get("articles", 0)) > 0:
                 data["articles"] = [data["articles"][0]]
         except Exception as e:
-            # TODO: log errors
-            print(f"❌ Error on get data {e}")
+            logging.warning(f"Error on get data from NewsAPI! {e}")
+        logging.info("Finished request to NewsAPI!")
         return data
 
        

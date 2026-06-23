@@ -121,7 +121,14 @@ class InputParser():
             return date.strftime("%Y-%m-%dT%H:%M:%S")
         except (ValueError, TypeError):
             raise error.InvalidDateFormatError(date_str)
-        
+    
+    def delete_news(self, user_input: str) -> int:
+        """Validate delete option (1 or 3)"""
+        choice = self.validate_numeric_choice(
+            user_input, 1, 2
+        )
+        return choice
+
     def check_blocked(self, country):
         """Check if country is blocked"""
         return "[BLOCKED]" in country
