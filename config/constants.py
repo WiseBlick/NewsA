@@ -66,7 +66,15 @@ LANGUAGES = {
     "ud": "Urdu",
     "zh": "Chinese"
 }
+
 COUNTRIES_LIST = list(COUNTRIES.items())
 LANGUAGES_LIST = list(LANGUAGES.items())
 SORTED_BY_LIST = list(SORTED_BY.items())
 DATA_RANGE_LIST = list(DATA_RANGE.items())
+
+
+FIELDNAMES = [
+    "id", "source_id", "source_name", "author", "published_at", "category", 
+    "title", "description", "content", "count_char", "url", "image_url", 
+    "timestamp"
+]

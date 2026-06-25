@@ -3,6 +3,9 @@ from pathlib import Path
 import json
 from datetime import date
 
+import config
+
+
 class CacheService:
     """
     Service class for managing cached data.
@@ -14,36 +17,55 @@ class CacheService:
     """
 
     def __init__(self):
-        self.filename = Path("cache/news.json")
-        self.filename_query_count = Path("cache/query_count.json")
         self.current_query_count = {}
 
     def reset_cache(self):
         """Delete cached file if it exists"""
-        if self.filename.exists():
-            self.filename.unlink()
+        if config.CACHE_FILE_NAME.exists():
+            config.CACHE_FILE_NAME.unlink()
             return True
         else:
             return False 
 
     def save_news(self, new_news, filename=None):
         """Save all news from NewsAPI"""
-        path = filename or self.filename
+        path = filename or config.CACHE_FILE_NAME
         news_from_cache = self.get_data_from_cache()
         all_news = self.build_news_dict(news_from_cache, new_news)
+
+        self.save_to_json_file(
+            path, all_news, 
+            "News is save in cache",
+            "Error: Failed to save news in cache"
+        )
+
+    def export_to_json(self, news, filename=None):
+        """Export news data to JSON file"""
+        path = filename or config.JSON_EXPORT_FILE_NAME
+
+        self.save_to_json_file(
+            path, news, 
+            "News is save in file",
+            "Error: Failed to save news in file"
+        )
+
+    def save_to_json_file(
+            self, path, data, message_log_success, message_log_error
+        ):
+        """Save data to JSON file with logging"""
         path.parent.mkdir(parents=True, exist_ok=True)
         try:
             with open(path, "w", encoding="utf-8") as f:
-                json.dump(all_news, f, indent=2, ensure_ascii=False)
-            logging.info(f"News is save!")
+                json.dump(data, f, indent=2, ensure_ascii=False)
+            logging.info(f"{message_log_success}")
             return True
         except Exception as e:
-            logging.warning(f"Error: Failed to save news: {e}")
+            logging.warning(f"{message_log_error}: {e}")
             return False
     
     def get_data_from_cache(self, filename=None):
         """Get data from cache file"""
-        path = filename or self.filename
+        path = filename or config.CACHE_FILE_NAME
         if not Path(path).exists():
             return {}
 
@@ -69,7 +91,7 @@ class CacheService:
         ):
         """Get news from cache for current page"""
         current_page_news = {}
-        path = filename or self.filename
+        path = filename or config.CACHE_FILE_NAME
         try:
             with open(path, "r", encoding="utf-8") as f:
                 news = json.load(f)
@@ -86,16 +108,15 @@ class CacheService:
         current_page_news["totalResults"] = news.get("totalResults", 0)
         current_page_news["category"] = news.get("category", None)
         logging.info(
-            f"Succes: find some news in cache: {
-                len(current_page_news['articles'])
-            }!"
+            f"Success: found  {len(current_page_news['articles'])} " 
+            "news in cache!"
         )
         return current_page_news
     
     
     def save_daily_query_count(self, filename=None):
         """Save the number of NewsAPI requests made today"""
-        path = filename or self.filename_query_count
+        path = filename or config.FILE_NAME_QUERY_COUNT
         query_count_cache = self.get_data_from_cache(filename=path)
 
         if query_count_cache.get("date") != date.today().isoformat():
@@ -106,14 +127,12 @@ class CacheService:
         )
         
         self.current_query_count = query_count_cache
-        path.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            with open(path, "w", encoding="utf-8") as f:
-                json.dump(query_count_cache, f, indent=2, ensure_ascii=False)
-            logging.info(f"Query count is save!")
-            return True
-        except:
-            logging.warning(f"Error: Query count is not saved!")
-            return False
+        return self.save_to_json_file(
+                    path, query_count_cache, 
+                    f"Query count saved (total="
+                    f"{query_count_cache['query_count']}, "
+                    f"date={query_count_cache['date']})",
+                    "Error: Query count is not saved!"
+                )
     
    

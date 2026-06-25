@@ -123,9 +123,9 @@ class InputParser():
             raise error.InvalidDateFormatError(date_str)
     
     def delete_news(self, user_input: str) -> int:
-        """Validate delete option (1 or 3)"""
+        """Validate delete option (1 or 4)"""
         choice = self.validate_numeric_choice(
-            user_input, 1, 2
+            user_input, 1, 4
         )
         return choice
 

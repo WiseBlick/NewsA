@@ -52,3 +52,15 @@ class ScenarioError(CustomBaseError):
     or unexpected state (critical error).
     """
     pass
+
+class StatusResponseError(CustomBaseError):
+    """Status response is error"""
+    def __init__(self, news):
+        self.value = news
+        self.message = (
+            f"Response error:\n"
+            f"status: {news['status']}\n"
+            f"code: {news['code']}\n"
+            f"message: {news['message']}\n"
+        )
+        super(CustomBaseError, self).__init__(self.message)

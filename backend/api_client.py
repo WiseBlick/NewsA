@@ -2,6 +2,9 @@ import requests
 import config
 import logging
 
+from cli import error
+
+
 class NewsAPI():
     """
     Wrapper class for interacting with NewsAPI.
@@ -22,15 +25,14 @@ class NewsAPI():
         response = requests.get(
             url, params=params, timeout=15
         )
-        logging.info("Start request to NewsAPI!")
         try:
             response.raise_for_status()
             news = response.json()
             news["category"] = params.get("category")
         except Exception as e:
             logging.warning(f"Error on get data from NewsAPI! {e}")
-
-        logging.info("Finished request to NewsAPI!")
+        if news["status"] == "error":
+                raise error.StatusResponseError(news)
         return news
     
     def get_one_top_news(self, category, page):
@@ -53,7 +55,7 @@ class NewsAPI():
                 data["articles"] = [data["articles"][0]]
         except Exception as e:
             logging.warning(f"Error on get data from NewsAPI! {e}")
-        logging.info("Finished request to NewsAPI!")
+        
         return data
 
        

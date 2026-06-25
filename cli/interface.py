@@ -25,8 +25,8 @@ class Interface():
                 continue
             except error.WrongRangeError as e:
                 logging.warning(
-                    f"Validation failed:entered number {e.value} "
-                    f"start position: {e.start} end position: {e.end}."
+                    f"Validation failed: entered number {e.value} "
+                    f"(start={e.start}, end={e.end})"
                     )
                 self.show_error(e)
                 continue
@@ -38,22 +38,22 @@ class Interface():
                 continue
             except error.BlockedError as e:
                 logging.warning(
-                    f"Validation failed: This {e.type_option} is blocked!."
-                    f" Entered: {e.value}"
+                    f"Validation failed: this {e.type_option} is blocked!"
+                    f"Entered: {e.value}"
                     )
                 self.show_error(e)
                 continue
             except error.InvalidDateFormatError as e:
                 logging.warning(
-                    f"Validation failed: entered incorrect date format!."
-                    f" Entered: {e.value}"
+                    f"Validation failed: entered incorrect date format!"
+                    f"Entered: {e.value}"
                     )
                 self.show_error(e)
                 continue
             except error.InvalidDateRangeError as e:
                 logging.warning(
-                    f"Validation failed: entered incorrect date range!."
-                    f" Entered: {e.value}"
+                    f"Validation failed: entered incorrect date range!"
+                    f"Entered: {e.value}"
                     )
                 self.show_error(e)
                 continue
@@ -61,7 +61,7 @@ class Interface():
                 logging.error(
                     "Raised when the scenario reaches an invalid"
                     "or unexpected state (critical error)."
-                    f" Error message: {e.value}"
+                    f"Error message: {e.value}"
                     )
                 break
             
@@ -178,7 +178,6 @@ class Interface():
             else:
                 print("⚠️ Invalid option")
                 continue
-            logging.info(f"User chose '{direction}' option.")
             return direction
     
     def ask_delet_saved_news(self):

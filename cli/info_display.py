@@ -77,7 +77,9 @@ class InfoDisplay():
     def confirm_delete_news(self) -> None:
         """Ask user whether to delete all saved news"""
         print("[1] Delete all saved news")
-        print("[2] Keep saved news and exit")
+        print("[2] Export all saved news in file CSV")
+        print("[3] Export all saved news in file JSON")
+        print("[4] Keep saved news and exit")
 
     def test_id(self):
         print("Succes!")

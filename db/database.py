@@ -1,6 +1,5 @@
 import sqlite3
 import logging
-import os
 from datetime import datetime
 
 
@@ -49,13 +48,14 @@ class NewsStorage:
             '''
         news = self.service.cache.get_data_from_cache()
         news = self.service.news_normalization(news)
-        for article in news.get("articles"):
+        for article in news:
             try:
                 self.cursor.execute(query_news, (
-                    article["source"]["id"], article["source"]["name"], 
+                    article["source_id"], article["source_name"], 
                     article["author"], article["published_at"], 
-                    news["category"], article["title"], article["description"],
-                    article["content"], article["count_char"], article["url"], 
+                    article["category"], article["title"], 
+                    article["description"], article["content"], 
+                    article["count_char"], article["url"], 
                     article["image_url"], self.created_at
                 ))
                 added_news += 1
@@ -63,7 +63,6 @@ class NewsStorage:
                 self.conn.rollback()
                 skipped_news += 1
                 logging.warning(f"Error when save: {e}")
-        logging.info(f"Saved {added_news}")
         self.conn.commit()
         
         return added_news, skipped_news
@@ -80,9 +79,11 @@ class NewsStorage:
         """Delet all saved news from database"""
         try:
             self.cursor.execute("DELETE FROM saved_news")
-            self.conn.commit()
             self.cursor.execute("VACUUM")
+            self.cursor.execute("DELETE FROM sqlite_sequence WHERE name='saved_news'")
+            self.conn.commit()
             return True
         except:
             return False
+    
        
