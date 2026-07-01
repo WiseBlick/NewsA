@@ -78,3 +78,13 @@ FIELDNAMES = [
     "title", "description", "content", "count_char", "url", "image_url", 
     "timestamp"
 ]
+
+TRANSLATE_MODE = {
+    1: [5, "title"],
+    2: [3, ["title", "description"]]
+    }
+TRANSLATE_KEYS = {
+    "title": 5, 
+    "description": 3
+    }
+

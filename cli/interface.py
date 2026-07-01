@@ -21,7 +21,7 @@ class Interface():
             try:
                 valid_input = parser_name(user_input)
             except error.NotANumberError as e:
-                print(f"\n[!] {e}\n")
+                self.show_error(e)
                 continue
             except error.WrongRangeError as e:
                 logging.warning(
@@ -189,9 +189,14 @@ class Interface():
             )
         return choice
     
-    def test_i(self):
-        self.display.test_id()
-        print("nice")
+    def ask_translate_mode(self):
+        """Ask user what translete"""
+        self.display.translate()
+        choice = self.ask_with_parse(
+            "Enter your choice: ",
+            self.parser.translate
+            )
+        return choice
     
     def show_error(self, e):
         print(f"\n[!] {e}\n")

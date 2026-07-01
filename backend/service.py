@@ -6,6 +6,7 @@ import logging
 from datetime import datetime, timedelta
 
 import config
+from cli import error
 from .cache import CacheService
 from .api_client import NewsAPI
 
@@ -22,10 +23,11 @@ class NewsServices:
     data is processed and presented in a consistent way.
     """
     
-    def __init__(self):
+    def __init__(self, translator):
         self.api = NewsAPI()
         self.cache = CacheService()
-        
+        self.translator = translator
+
         # Pagination state
         self.total_page = 0
         self.compensated_total_pages = 0
@@ -36,6 +38,7 @@ class NewsServices:
         self.params = {}
         self.endpoint_url = None
         self.date_from = False
+        self.translate_mode = False
 
         # News statistics
         self.total_results = 0
@@ -53,11 +56,23 @@ class NewsServices:
         self.params = {}
         self.endpoint_url = None
         self.date_from = False
+        self.translate_mode = False
 
         # News statistics
         self.total_results = 0
         self.total_news_in_cache = 0
 
+    def check_limit(self, translator=False):
+        if self.cache.daily_stats.get(
+            "query_count", 0
+            ) >= config.LIMIT_QUERY:
+            raise error.LimitQueryError()
+        if translator:
+            if self.cache.daily_stats.get(
+                "chars_count", 0
+                ) >= config.LIMIT_TRANSLATOR:
+                raise error.LimitTranslatorError()
+        return False
 
     def rand_news(self):
         """Get 3 random news"""
@@ -66,7 +81,7 @@ class NewsServices:
         logging.info("Finished random_categories method!")
         for i, (category, page) in enumerate(selected_categories, start=1):
             all_news.append(self.api.get_one_top_news(category, page))
-            self.cache.save_daily_query_count()
+            self.cache.save_daily_stats_count("query_count", 1)
             logging.info(f"Request {i} to NewsAPI finished")
         return all_news
     
@@ -90,33 +105,46 @@ class NewsServices:
         """Form dict params"""
         params = {k: v for k, v in kwargs.items() if v != "not"}
         params["apiKey"] = config.API_KEY
+        self.user_pagesize = params.get("pagesize", 3)
         self.endpoint_url = config.ENDPOINTS[params["endpoint"]]
-        
-        if params.get("endpoint") == "everything":
-            if params.get("date_range_selection"):
-                params["from_date"], params["to_date"] = self.option_date(
-                    params.get("date_range_selection", 3)
-                    )
+
+        params = self.translate_option(params.get("translate", False), params)
+        params = self.option_date(
+            params.get("date_range_selection", False), params
+        )
         params["page"] = params.get("page", 1)
-        self.user_pagesize = params.get("pagesize", 5)
 
         # Margin in % for stability of results
-        params["pagesize"] = math.ceil(
-            self.user_pagesize * (1 + config.NORM_PAGESIZE / 100)
-            )
+        params["pagesize"] = self.normalize_pagesize(params["pagesize"])
         self.params = params
         return self.params
 
-    def option_date(self, date_range_selection):
+    def normalize_pagesize(self, user_pagesize):
+        calculated = math.ceil(
+            user_pagesize * (1 + config.NORM_PAGESIZE / 100)
+        )
+        min_required = {1: 3, 2: 5, 3: 6, 4: 7, 5: 8, 6: 9}
+        return max(calculated, min_required.get(user_pagesize, 0))
+
+    def translate_option(self, translate_mode, params):
+        if translate_mode:
+            self.translate_mode = config.TRANSLATE_MODE[translate_mode][1]
+            self.user_pagesize = config.TRANSLATE_MODE[translate_mode][0]
+            params.pop("translate")
+        return params
+    
+    def option_date(self, date_range_selection, params):
         """Get date range ('from' and 'to') based on user selection"""
-        to_date = datetime.now().replace(microsecond=0)
+        if not date_range_selection:
+            return params
+        params["to_date"] = datetime.now().replace(microsecond=0)
         if date_range_selection == 1:
-            from_date = to_date - timedelta(days=1)    
+            params["from_date"] = params["to_date"] - timedelta(days=1)    
         elif date_range_selection == 2:
-            from_date = to_date - timedelta(weeks=1)
+            params["from_date"] = params["to_date"] - timedelta(weeks=1)
         else:
-            from_date = to_date - timedelta(days=30)
-        return from_date.isoformat(), to_date.isoformat()
+            params["from_date"] = params["to_date"] - timedelta(days=30)
+        return params
 
     def update_current_page(self, page_direction):
         """Update current page index"""
@@ -157,6 +185,13 @@ class NewsServices:
         news = self.load_news()
         if not news:
             return None
+        
+        if self.translate_mode:
+            news, chars_count = self.translator.translate_by_key(
+                    news, self.translate_mode
+                )
+            self.cache.save_daily_stats_count("chars_count", chars_count)
+
         self.cache.save_news(news)
         return self.cache.get_current_page_news(
                     self.current_page, 
@@ -170,7 +205,7 @@ class NewsServices:
         pack_news = {}
 
         while True:
-            self.cache.save_daily_query_count()
+            self.cache.save_daily_stats_count("query_count", 1)
             news = self.api.get_data_by_params(self.endpoint_url, self.params)
 
             if news.get("totalResults") == 0:
@@ -284,7 +319,7 @@ class NewsServices:
     def format_date(self, date):
         """Format date into a more readable view"""
         date = datetime.fromisoformat(date.replace("Z", "+00:00"))
-        return date.strftime("%A, %d %B %Y %H:%M")
+        return date.strftime("%Y-%m-%d %H:%M")
     
     def has_next_or_previous_page(self) -> tuple[bool, bool]:
         """Return (prev_page, next_page) availability as booleans"""

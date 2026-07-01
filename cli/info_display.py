@@ -81,5 +81,39 @@ class InfoDisplay():
         print("[3] Export all saved news in file JSON")
         print("[4] Keep saved news and exit")
 
-    def test_id(self):
-        print("Succes!")
+    def translate(self):
+        """Prompt user to choose translation mode"""
+        print("\nChoose translation option:")
+        print("[1] Translate only titles (5 news per page)")
+        print("[2] Translate titles and descriptions (3 news per page)")
+
+    def limit_massages(self, query):
+        massages = {
+            1: "News request limit reached.",
+            2: "The limit for translation requests has been reached."
+        }
+        return massages[query]
+    
+    def get_localized_labels(self, language: str) -> dict:
+        """Return article labels in Ukrainian or English."""
+        if language == "ua":
+            labels_dict = {
+                "author": "Автор",
+                "published_at": "Опубліковано",
+                "description": "Опис",
+                "count_char": "символів у цій статті",
+                "url": "Посилання на новину",
+                "image_url": "Посилання на картинку"
+            }
+        else:
+            labels_dict = {
+                "author": "Author",
+                "published_at": "Published",
+                "description": "Description",
+                "count_char": "chars in this articles",
+                "url": "Link to news",
+                "image_url": "Link to the picture"
+            }
+        return labels_dict
+            
+       

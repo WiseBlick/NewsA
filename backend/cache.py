@@ -17,7 +17,7 @@ class CacheService:
     """
 
     def __init__(self):
-        self.current_query_count = {}
+        self.daily_stats = {}
 
     def reset_cache(self):
         """Delete cached file if it exists"""
@@ -113,26 +113,31 @@ class CacheService:
         )
         return current_page_news
     
-    
-    def save_daily_query_count(self, filename=None):
-        """Save the number of NewsAPI requests made today"""
-        path = filename or config.FILE_NAME_QUERY_COUNT
-        query_count_cache = self.get_data_from_cache(filename=path)
 
-        if query_count_cache.get("date") != date.today().isoformat():
-            query_count_cache["query_count"] = 0
-            query_count_cache["date"] = date.today().isoformat()
-        query_count_cache["query_count"] = 1 + query_count_cache.get(
-            "query_count", 0
-        )
+    def save_daily_stats_count(self, stats_name, count):
+        """Store the number of characters processed by MyMemoryTranslator"""
+        path = config.FILE_DAILY_STATS
+        daily_stats = self.get_data_from_cache(filename=path)
+        self.update_daily_stat(daily_stats, stats_name, count)
         
-        self.current_query_count = query_count_cache
+        log_label = stats_name.capitalize().replace("_", " ")
+        self.daily_stats = daily_stats
         return self.save_to_json_file(
-                    path, query_count_cache, 
-                    f"Query count saved (total="
-                    f"{query_count_cache['query_count']}, "
-                    f"date={query_count_cache['date']})",
-                    "Error: Query count is not saved!"
+                    path, daily_stats, 
+                    f"{log_label} saved (total="
+                    f"{daily_stats[stats_name]}, "
+                    f"date={daily_stats['date']})",
+                    f"Error: {log_label} is not saved!"
                 )
     
-   
+    def update_daily_stat(self, daily_stats, stats_name, count):
+        """Validate and refresh daily stats date"""
+        today = date.today().isoformat()
+        if daily_stats.get("date") != today:
+            daily_stats["date"] = today
+            daily_stats[stats_name] = 0
+        
+        daily_stats[stats_name] = count + daily_stats.get(
+                                                            stats_name, 0
+                                                    )
+        return True

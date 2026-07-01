@@ -64,3 +64,21 @@ class StatusResponseError(CustomBaseError):
             f"message: {news['message']}\n"
         )
         super(CustomBaseError, self).__init__(self.message)
+    
+class LimitQueryError(CustomBaseError):
+    """Raised when the request limit is exceeded."""
+    def __init__(self):
+        self.message = (
+            "You have exceeded the request limit. "
+            "Please try again later."
+        )
+        super(CustomBaseError, self).__init__(self.message)
+
+class LimitTranslatorError(CustomBaseError):
+    """Raised when the translation request limit is reached."""
+    def __init__(self):
+        self.message = (
+            "The limit for translation requests has been reached. "
+            "Please try again later."
+        )
+        super(CustomBaseError, self).__init__(self.message)

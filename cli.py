@@ -1,25 +1,24 @@
 import sys
 import logging
 from pathlib import Path
-from datetime import date
 
-from cli import error
 from backend.service import NewsServices
+from cli import error
 from cli.interface import Interface
-from cli.info_display import InfoDisplay
 from db.database import NewsStorage
+from translation.translator_service import FreeTranslator
 
 
 class CliApp:
 
 
     def __init__(self):
-        self.service = NewsServices()
-        self.display = InfoDisplay()
+        self.translator = FreeTranslator()
+        self.service = NewsServices(self.translator)
         self.db = NewsStorage(self.service)
         self.interface = Interface(self.service)
         
-    def news_navigation(self):
+    def news_navigation(self, language="en"):
         """Handle page navigation for news results."""
         page_direction = None
         while True:
@@ -32,7 +31,7 @@ class CliApp:
                       "Try refining your search terms.")
                 break
             news = self.service.news_normalization(news)
-            self.display_news(news)
+            self.display_news(news, language=language)
             
             page_direction = self.interface.get_navigation_input()
             if page_direction == "exit":
@@ -50,23 +49,21 @@ class CliApp:
             else:
                 continue
 
-    # Display methods
-
-    def display_news(self, news, display_stats=True):
-        """
-        Display a list of news articles with formatted details.
-        """
-
+    def display_news(self, news, display_stats=True, language="en"):
+        """Display a list of news articles with formatted details."""
+        lang = self.interface.display.get_localized_labels(language)
         for value in news:
             if value.get("category"):
                 print(f"==== {value.get("category").capitalize()} ====")
-            print(f"{value['source_name']} | Author: {value['author']}"
-                f"| Published: {value['published_at']}"
+            print(f"{value['source_name']} | {lang['author']}: {value['author']}"
+                f"| {lang['published_at']}: {value['published_at']}"
             )
             print(f"\n--- {value['title']} ---\n")
-            print(f"Description: {value['description']}")
-            print(f"+{value['count_char']} chars in this articles")
+            print(f"{lang['description']}: {value['description']}")
+            print(f"+{value['count_char']} {lang['count_char']}")
+            print(f"{lang['url']}:")
             print(value["url"])
+            print(f"{lang['image_url']}:")
             print(value['image_url'])
             print("-" * 100)
 
@@ -95,11 +92,12 @@ class CliApp:
 
         logging.info(
             "Stats of query! Total query: "
-            f"{self.service.cache.current_query_count['query_count']}, "
-            f"Day: {self.service.cache.current_query_count['date']}"
+            f"{self.service.cache.daily_stats['query_count']}, "
+            f"MyMemory chars used: {self.service.cache.daily_stats['chars_count']}, "
+            f"Day: {self.service.cache.daily_stats['date']}"
         )
 
-        print(self.service.cache.current_query_count)
+        print(self.service.cache.daily_stats)
 
     def display_menu(self):
         """Display the main menu for selecting a scenario."""
@@ -110,7 +108,8 @@ class CliApp:
         print("Press 3 to view top-news from a chosen category.")
         print("Press 4 to search for top news by keyword.")
         print("Press 5 to search for all news by keyword.")
-        print("Press 6 to show all saved news.\n")
+        print("Press 6 to show all saved news.")
+        print("Press 7 to view translated top-news.\n")
 
     def run(self):
         """Prompt the user to choose which scenario to run."""
@@ -123,7 +122,7 @@ class CliApp:
             elif input_command == "1":
                 # for some testing things
                 logging.info("=====START testing scenario=====")
-                self.db.save_news()
+                
                 logging.info("=====END testing scenario=====")
             elif input_command == "2":
                 logging.info("=====START scenario №2 random 3 news=====")
@@ -149,6 +148,11 @@ class CliApp:
                 logging.info("=====START scenario №6 saved news=====")
                 self.show_saved_news()
                 logging.info("=====END scenario №6 saved news=====")
+            
+            elif input_command == "7":
+                logging.info("=====START scenario №7 translated top-news=====")
+                self.translated_top_news()
+                logging.info("=====END scenario №7 translated top-news=====")
 
             else:
                 print("❌ Enter one of this scenario!")
@@ -164,10 +168,15 @@ class CliApp:
         logging.info(
             f"Finished normalization and display of {len(all_news)} news"
         ) 
-        print(self.service.cache.current_query_count)
+        print(self.service.cache.daily_stats)
 
     def run_top_news(self) -> None:
         """Run scenario for fetching top news."""
+        try:
+            self.service.check_limit()
+        except (error.LimitQueryError) as e:
+            logging.info(e)
+            return print(e)
         category = self.interface.ask_category()
         pagesize = self.interface.ask_pagesize()
         country = self.interface.ask_country()
@@ -183,6 +192,11 @@ class CliApp:
     
     def run_keyword_top_news(self):
         """Run scenario for fetching top news by keyword."""
+        try:
+            self.service.check_limit()
+        except (error.LimitQueryError) as e:
+            logging.info(e)
+            return print(e)
         keyword = self.interface.ask_keyword()
         category = self.interface.ask_category()
         pagesize = self.interface.ask_pagesize()
@@ -200,6 +214,11 @@ class CliApp:
     
     def run_everything_news(self):
         """Run scenario to fetch all news articles by keyword"""
+        try:
+            self.service.check_limit()
+        except (error.LimitQueryError) as e:
+            logging.info(e)
+            return print(e)
         keyword = self.interface.ask_keyword()
         language = self.interface.ask_language()
         pagesize = self.interface.ask_pagesize()
@@ -241,6 +260,34 @@ class CliApp:
             logging.info(f"Exported {len(news)} news, in JSON file")
         elif choice == 4:
             return True
+    
+    def translated_top_news(self) -> None:
+        """Run scenario for fetching top news."""
+        try:
+            self.service.check_limit(translator=True)
+        except (error.LimitQueryError, error.LimitTranslatorError) as e:
+            logging.info(e)
+            return print(e)
+        translate = self.interface.ask_translate_mode()
+        keyword = self.interface.ask_keyword()
+        sorted_by = self.interface.ask_sorted_by()
+        from_to = self.interface.ask_date_range()
+        query_options = {
+            "endpoint": "everything",
+            "q": keyword,
+            "translate": translate,
+            "language": "en",
+            "sortby": sorted_by,
+            "date_range_selection": from_to
+        }
+        if from_to == 4:
+            query_options["from_date"] = self.interface.ask_date_from()
+            query_options["to_date"] = self.interface.ask_date_to()
+
+        self.service.create_query(**query_options)
+        logging.info("Succes create query!")
+        self.news_navigation(language="ua")
+
         
 def log_uncaught_exceptions(exc_type, exc_value, exc_traceback):
     logging.critical(
@@ -257,7 +304,7 @@ if __name__ == "__main__":
     datefmt="%Y-%m-%d %H:%M:%S",
     handlers=[
         logging.FileHandler("logs/app.log", encoding="utf-8"),
-        logging.StreamHandler()
+        # logging.StreamHandler()
         ]
     )
     sys.excepthook = log_uncaught_exceptions

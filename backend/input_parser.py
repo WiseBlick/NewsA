@@ -28,7 +28,7 @@ class InputParser():
         choice = self.validate_numeric_choice(
             user_input, 1, len(config.CATEGORIES)
         )
-        return config.CATEGORIES[choice-1]
+        return config.CATEGORIES[choice - 1]
     
     def clean_query(self, text: str) -> str:
         """Clean the query string by removing unwanted characters and normalizing spaces"""
@@ -129,6 +129,14 @@ class InputParser():
         )
         return choice
 
+    def translate(self, user_input: str) -> list[str]:
+        """Validate translate mode (1 or 2)"""
+        max_range = len(config.TRANSLATE_MODE)
+        choice = self.validate_numeric_choice(
+            user_input, 1, max_range
+        )
+        return choice
+    
     def check_blocked(self, country):
         """Check if country is blocked"""
         return "[BLOCKED]" in country
