@@ -1,9 +1,10 @@
 import requests
-import config
 import logging
+from typing import Any
 
+import config
 from cli import error
-
+from models import NewsArticle
 
 class NewsAPI():
     """
@@ -19,9 +20,14 @@ class NewsAPI():
     def __init__(self):
        pass
     
-    def get_data_by_params(self, url, params):
-        """Execute a request to NewsAPI with custom parameters"""
-        news = {}
+    def fetch_news_by_params(
+            self, url: str, params: dict[str, Any]
+    )-> dict[str, Any]:
+        """
+        Fetch news data from NewsAPI using custom parameters.
+        """
+
+        news: dict[str, Any] = {}
         response = requests.get(
             url, params=params, timeout=15
         )
@@ -30,13 +36,18 @@ class NewsAPI():
             news = response.json()
             news["category"] = params.get("category")
         except Exception as e:
-            logging.warning(f"Error on get data from NewsAPI! {e}")
-        if news["status"] == "error":
+            logging.warning(f"Error fetching data from NewsAPI: {e}")
+        
+        if news.get("status") == "error":
                 raise error.StatusResponseError(news)
         return news
     
-    def get_one_top_news(self, category, page):
-        """Get one news by parameters"""
+    def fetch_one_top_news(self, category: str, page: int)-> dict[str, Any]:
+        """
+        Fetch a single top news article from NewsAPI
+        for the given category and page.
+        """
+
 
         params = {
             "apiKey": config.API_KEY,
@@ -44,17 +55,21 @@ class NewsAPI():
             "pageSize": 4,
             "page": page,
         }
-        response = requests.get(
+        data: dict[str, Any] = {}
+        try:
+            response = requests.get(
                 config.ENDPOINTS["top_news"], params=params, timeout=15
             )
-        try:
             response.raise_for_status()
             data = response.json()
             data["category"] = category
-            if len(data.get("articles", 0)) > 0:
-                data["articles"] = [data["articles"][0]]
+            articles = data.get("articles", [])
+            if isinstance(articles, list) and articles:
+                data["articles"] = [articles[0]]
         except Exception as e:
-            logging.warning(f"Error on get data from NewsAPI! {e}")
+            logging.warning(
+                f"Error fetching top news from NewsAPI "
+                f"(category={category}, page={page}): {e}")
         
         return data
 

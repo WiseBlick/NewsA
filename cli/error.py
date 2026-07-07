@@ -1,84 +1,67 @@
 class CustomBaseError(Exception):
-
-    def __init__(self, value):
-        self.docstring = self.__doc__
-        self.value = value
-        self.message = f"Error: {self.docstring} (Your input: {value})"
-        super().__init__(self.message)
-    
-class NotANumberError(CustomBaseError):
-    """Please enter a valid number!"""
+    """Base class for all custom exceptions."""
     pass
 
-class EmptyKeywordError(CustomBaseError):
-    """Please enter correct keyword!"""
-    pass
+class ValidationError(CustomBaseError):
+    """Base class for all input validation errors."""
+    default_message = "Unknown validation error."
 
-class InvalidDateFormatError(CustomBaseError):
-    """Please enter the 'From' date in the correct format."""
-    pass
+    def __init__(self, message=None):
+        super().__init__(message or self.default_message)
 
-class InvalidDateRangeError(CustomBaseError):
-    """
-    Raised when the 'From' date is outside the allowed range 
-    (must be yesterday or earlier).
-    """
-    pass
+class NotANumberError(ValidationError):
+    default_message = "Please enter a valid number."
 
-class BlockedError(CustomBaseError):
+class EmptyKeywordError(ValidationError):
+    default_message = "Please enter correct keyword."
+
+class InvalidDateFormatError(ValidationError):
+    default_message = "Please enter the 'From' date in the correct format."
+
+class InvalidDateRangeError(ValidationError):
+    """Raised when the 'From' date is outside the allowed range"""
+    default_message = ("The 'From' date must be yesterday or earlier.")
+
+class BlockedError(ValidationError):
     """News search is blocked for this option!"""
     def __init__(self, value, type_option):
-        self.type_option = type_option
-        self.value = value
-        self.message = (
+        super().__init__(
             f"Validation failed: This {type_option} is blocked!"
             f"You entered: {value}"
-            )
-        super(CustomBaseError, self).__init__(self.message)
+        )
     
-
-class WrongRangeError(CustomBaseError):
-    """please enter a number between 1 and 100"""
-    def __init__(self, value, start, end):
-        self.value = value
-        self.start = start
-        self.end = end
-        self.message = (f"Please enter a number between {start} and {end}")
-        super(CustomBaseError, self).__init__(self.message)
+class WrongRangeError(ValidationError):
+    def __init__(self, start, end):
+        super().__init__(f"Please enter a number between {start} and {end}")
   
-class ScenarioError(CustomBaseError):
-    """
-    Raised when the scenario reaches an invalid
-    or unexpected state (critical error).
-    """
-    pass
+
+class NoDateFromError(CustomBaseError):
+    """Raised when the required 'from' date is missing."""
+    def __init__(self):
+        super().__init__("No date 'from'. Unexpected state.")
 
 class StatusResponseError(CustomBaseError):
-    """Status response is error"""
+    """Raised when NewsAPI returns a response with status='error'."""
     def __init__(self, news):
-        self.value = news
-        self.message = (
+        super().__init__(
             f"Response error:\n"
-            f"status: {news['status']}\n"
-            f"code: {news['code']}\n"
-            f"message: {news['message']}\n"
+            f"----- status: {news.get('status', 'error')}\n"
+            f"----- code: {news.get('code', 'error code')}\n"
+            f"----- message: {news.get('message', 'error message')}\n"
         )
-        super(CustomBaseError, self).__init__(self.message)
     
 class LimitQueryError(CustomBaseError):
     """Raised when the request limit is exceeded."""
     def __init__(self):
-        self.message = (
+        super().__init__(
             "You have exceeded the request limit. "
             "Please try again later."
         )
-        super(CustomBaseError, self).__init__(self.message)
 
 class LimitTranslatorError(CustomBaseError):
     """Raised when the translation request limit is reached."""
     def __init__(self):
-        self.message = (
+        super().__init__(
             "The limit for translation requests has been reached. "
             "Please try again later."
         )
-        super(CustomBaseError, self).__init__(self.message)

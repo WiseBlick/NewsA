@@ -1,28 +1,51 @@
 import logging
-import config
 from deep_translator import MyMemoryTranslator
+from typing import Any
 
-class FreeTranslator:
-    def __init__(self):
+import config
+
+
+class TranslatorService:
+    """
+    Service class for translating news articles using MyMemoryTranslator.
+    """
+
+
+    def __init__(self) -> None:
         self.translator = MyMemoryTranslator(
             source='english',
             target='ukrainian',
             mail=config.MAIL
         )
     
-    def translate_by_key(self, news: dict, keys: str | list[str]) -> tuple[dict, int]:
-        """Translate values of a given key in all articles."""
+    def translate_by_key(
+            self, news: dict[str, Any], keys: str | list[str]
+    ) -> tuple[dict[str, Any], int]:
+        """
+        Translate values of one or multiple keys in all articles 
+        and return updated news with character count.
+        """
         if isinstance(keys, str):
             keys = [keys]
-        chars_count = 0
+
+        chars_count: int = 0
+
         for key in keys:
-            values = [article.get(key, "") or "" for article in news["articles"]]
+            values = [
+                article.get(key, "") or "" 
+                for article in news.get("articles", [])
+            ]
             chars_count += sum(len(v) for v in values)
 
             try:
                 translated_values = self.translator.translate_batch(values)
+                logging.info(
+                    f"Translated {len(values)} values for key '{key}'."
+                )
             except Exception as e:
-                logging.error(f"Translation failed! Returning original text. Error: {e}")
+                logging.error(
+                    f"Translation failed! Returning original text. Error: {e}"
+                )
                 translated_values = values
 
             for i, translated in enumerate(translated_values):

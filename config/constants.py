@@ -11,10 +11,11 @@ SORTED_BY = {
 
 DATA_RANGE = {
     "not": "Search all dates",
-    "1": "Last day",
-    "2": "Last week",
-    "3": "last 30 days",
+    1: "Last day",
+    2: "Last week",
+    3: "last 30 days",
     }
+
 BLOCKED = ["Russian"]
 
 COUNTRIES = {
@@ -74,17 +75,21 @@ DATA_RANGE_LIST = list(DATA_RANGE.items())
 
 
 FIELDNAMES = [
-    "id", "source_id", "source_name", "author", "published_at", "category", 
-    "title", "description", "content", "count_char", "url", "image_url", 
-    "timestamp"
+    "source_id", "source_name", "author", "published_at", "category", 
+    "title", "description", "content", "count_char", "url", "image_url"
 ]
 
 TRANSLATE_MODE = {
     1: [5, "title"],
     2: [3, ["title", "description"]]
     }
-TRANSLATE_KEYS = {
-    "title": 5, 
-    "description": 3
-    }
+
+MIN_REQUIRED_PAGESIZE: dict[int, int] = {
+    1: 3,
+    2: 5,
+    3: 6,
+    4: 7,
+    5: 8,
+    6: 9,
+}
 

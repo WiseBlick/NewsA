@@ -1,182 +1,185 @@
 import sys
 import logging
-from pathlib import Path
 
-from backend.service import NewsServices
+from config import AppLogger
+from models import NewsArticle
+from backend.service import NewsService
 from cli import error
 from cli.interface import Interface
 from db.database import NewsStorage
-from translation.translator_service import FreeTranslator
+from translation.translator_service import TranslatorService
 
 
 class CliApp:
-
+    """
+    Command-line application for fetching, translating,
+    storing, and displaying news articles.
+    """
 
     def __init__(self):
-        self.translator = FreeTranslator()
-        self.service = NewsServices(self.translator)
+        self.translator = TranslatorService()
+        self.service = NewsService(self.translator)
         self.db = NewsStorage(self.service)
         self.interface = Interface(self.service)
         
-    def news_navigation(self, language="en"):
-        """Handle page navigation for news results."""
-        page_direction = None
+    def navigate_news_pages(self, language: str = "en") -> None:
+        """
+        Interactive loop for navigating, displaying, and saving news results.
+        """
+        navigation_command: str | None = None
+        news = {}
         while True:
             try:
-                news = self.service.get_news(page_direction)
+                news = self.service.get_news(navigation_command)
             except error.StatusResponseError as e:
-                logging.warning(f"{e}")
-            if not news:
+                logging.warning(e)
+            if not news: 
                 print("We couldn’t find any news for your query. "
                       "Try refining your search terms.")
                 break
-            news = self.service.news_normalization(news)
+            news = self.service.normalize_articles(news)
             self.display_news(news, language=language)
             
-            page_direction = self.interface.get_navigation_input()
-            if page_direction == "exit":
+            navigation_command = self.interface.get_navigation_input()
+            if navigation_command == "exit":
                 break
-            if page_direction == "save":
-                added_news, skipped_news = self.db.save_news()
-                print(f"Successfully saved news: {added_news}")
-    
-                if skipped_news > 0:
-                    print(f"Skiped news: {skipped_news}")
-                logging.info(
-                    f"Saved news: {added_news}, Skiped news: {skipped_news}"
-                )
+            if navigation_command == "save":
+                self._handle_save_news()
                 break
-            else:
-                continue
 
-    def display_news(self, news, display_stats=True, language="en"):
-        """Display a list of news articles with formatted details."""
+    def _handle_save_news(self) -> None:
+        """Save news to database and log results."""
+        # тут треба перекинути в service
+        added_news, skipped_news = self.db.save_news()
+        print(f"Successfully saved news: {added_news}")
+
+        if skipped_news > 0:
+            print(f"Skipped news: {skipped_news}")
+
+    def display_news(
+            self, news: list[NewsArticle], display_stats: bool = True, language: str = "en"
+    ) -> None:
+        """
+        Display formatted news articles with localized labels 
+        and optional statistics.
+        """
+
         lang = self.interface.display.get_localized_labels(language)
         for value in news:
-            if value.get("category"):
-                print(f"==== {value.get("category").capitalize()} ====")
-            print(f"{value['source_name']} | {lang['author']}: {value['author']}"
-                f"| {lang['published_at']}: {value['published_at']}"
+            if value.category:
+                print(f"==== {value.category.capitalize()} ====")
+            print(f"{value.source_name} | {lang['author']}: {value.author}"
+                f"| {lang['published_at']}: {value.published_at}"
             )
-            print(f"\n--- {value['title']} ---\n")
-            print(f"{lang['description']}: {value['description']}")
-            print(f"+{value['count_char']} {lang['count_char']}")
-            print(f"{lang['url']}:")
-            print(value["url"])
-            print(f"{lang['image_url']}:")
-            print(value['image_url'])
+            print(f"\n--- {value.title} ---\n")
+            print(f"{lang['description']}: {value.description}")
+            print(f"+{value.count_char} {lang['count_char']}")
+            print(f"{lang['url']}: {value.url}")
+            print(f"{lang['image_url']}: {value.image_url}")
             print("-" * 100)
 
-        print(f"Find: {self.service.total_results} news, display {len(news)} news")
+        print(f"Found {self.service.total_results} news, "
+              f"displaying {len(news)} articles\n")
+        
         if display_stats:
             self.display_stats()
-        return True
 
     def display_stats(self) -> None:
-        """Display statistics about the current page"""
+        """Display statistics about the current page and cache usage."""
 
-        print("-" * 50)
+        separator = "-" * 50
+        print(separator)
         print(
-            f"Current page: {self.service.current_page} "
-            f"--------- Total pages: {self.service.total_page}"
+            f"Current page: {self.service.current_page} / "
+            f"{self.service.total_pages}"
         )
-        print("-" * 50)
+        print(separator)
         print(
-            f"Technical data - promised pages: "
-            f"{self.service.compensated_total_pages}"
+            f"Compensated total pages: {self.service.compensated_total_pages}"
         )
-        print(
-            f"Total news in cache: "
-            f"{self.service.total_news_in_cache}"
-        )
+        print(f"Total news in cache: {self.service.total_news_in_cache}")
 
         logging.info(
-            "Stats of query! Total query: "
+            "Query statistics: "
+            f"Total queries = "
             f"{self.service.cache.daily_stats['query_count']}, "
-            f"MyMemory chars used: {self.service.cache.daily_stats['chars_count']}, "
-            f"Day: {self.service.cache.daily_stats['date']}"
+            f"MyMemory chars used = "
+            f"{self.service.cache.daily_stats['chars_count']}, "
+            f"Date = {self.service.cache.daily_stats['date']}"
         )
 
-        print(self.service.cache.daily_stats)
-
-    def display_menu(self):
-        """Display the main menu for selecting a scenario."""
-        print("\n--- Welcome in NewsA! ---")
+    def display_menu(self) -> None:
+        """
+        Display the main menu with available scenarios for news retrieval.
+        """
+        
+        print("\n--- Welcome to NewsA! ---")
         print("\nPlease choose an option:")
-        print("Type 1 to run a test scenario!")
-        print("Type 2 to show random 3 news!")
-        print("Press 3 to view top-news from a chosen category.")
-        print("Press 4 to search for top news by keyword.")
-        print("Press 5 to search for all news by keyword.")
-        print("Press 6 to show all saved news.")
-        print("Press 7 to view translated top-news.\n")
 
-    def run(self):
-        """Prompt the user to choose which scenario to run."""
+        options = [
+            "Press 1 to show 3 random news articles.",
+            "Press 2 to explore top news by category.",
+            "Press 3 to search top news by keyword.",
+            "Press 4 to search all news by keyword.",
+            "Press 5 to display saved news.",
+            "Press 6 to view translated top news."
+        ]
+
+        for option in options:
+            print(option)
+        print()
+
+    def run_cli(self) -> None:
+        """
+        Main loop: display menu, prompt user input, and run selected scenario.
+        """
+
+        scenarios = {
+            "1": ("Random news", self.run_random_news_scenario),
+            "2": ("Top news by category", self.run_top_news),
+            "3": ("Top news by keyword", self.run_keyword_top_news),
+            "4": ("All news by keyword", self.run_everything_news),
+            "5": ("Saved news", self.show_saved_news),
+            "6": ("Translated top news", self.run_translated_top_news)
+        }
+
         while True:
             self.display_menu()
-            input_command = input("Enter the scenario number: ")
+            input_command = input("Enter a scenario number: ")
 
             if input_command == "0":
                 break
-            elif input_command == "1":
-                # for some testing things
-                logging.info("=====START testing scenario=====")
-                
-                logging.info("=====END testing scenario=====")
-            elif input_command == "2":
-                logging.info("=====START scenario №2 random 3 news=====")
-                self.run_random_news()
-                logging.info("=====END scenario №2 random 3 news=====")
 
-            elif input_command == "3":
-                logging.info("=====START scenario №3 top-news=====")
-                self.run_top_news()
-                logging.info("=====END scenario №3 top-news=====")
-                
-            elif input_command == "4":
-                logging.info("====START scenario №4 top-news by keywords====")
-                self.run_keyword_top_news()
-                logging.info("====END scenario №4 top-news by keywords====")
-
-            elif input_command == "5":
-                logging.info("=====START scenario №5 any news=====")
-                self.run_everything_news()
-                logging.info("=====END scenario №5 any news=====")
-
-            elif input_command == "6":
-                logging.info("=====START scenario №6 saved news=====")
-                self.show_saved_news()
-                logging.info("=====END scenario №6 saved news=====")
-            
-            elif input_command == "7":
-                logging.info("=====START scenario №7 translated top-news=====")
-                self.translated_top_news()
-                logging.info("=====END scenario №7 translated top-news=====")
-
+            scenario = scenarios.get(input_command)
+            if scenario:
+                name, func = scenario
+                logging.info(f"START scenario {input_command}: {name}")
+                func()
+                logging.info(f"END scenario {input_command}: {name}")
             else:
-                print("❌ Enter one of this scenario!")
-        return True
-                
-    def run_random_news(self):
-        """Run scenatio for fetching random news"""
-        all_news = self.service.rand_news()
-        logging.info("Finished rand_news method!")
+                print(
+                "❌ Invalid choice. Please enter a valid scenario number."
+            )
+                    
+    def run_random_news_scenario(self) -> None:
+        """Run scenario for fetching and displaying random news articles."""
+        all_news = self.service.fetch_random_news()
+        logging.info("Completed fetch_random_news method.")
         for news in all_news:
-            news = self.service.news_normalization(news)
+            news = self.service.normalize_articles(news)
             self.display_news(news, display_stats=False)
         logging.info(
-            f"Finished normalization and display of {len(all_news)} news"
+            f"Normalized and displayed {len(all_news)} articles."
         ) 
-        print(self.service.cache.daily_stats)
 
     def run_top_news(self) -> None:
         """Run scenario for fetching top news."""
         try:
-            self.service.check_limit()
-        except (error.LimitQueryError) as e:
-            logging.info(e)
-            return print(e)
+            self.service.check_usage_limits()
+        except error.LimitQueryError as e:
+            logging.warning(e)
+            print(e)
+            return
         category = self.interface.ask_category()
         pagesize = self.interface.ask_pagesize()
         country = self.interface.ask_country()
@@ -187,16 +190,19 @@ class CliApp:
             "country": country
         }
         self.service.create_query(**query_options)
-        logging.info("Success create query!")
-        self.news_navigation()
+        logging.info(
+            f"Query created successfully with options: {query_options}"
+        )
+        self.navigate_news_pages()
     
-    def run_keyword_top_news(self):
+    def run_keyword_top_news(self) -> None:
         """Run scenario for fetching top news by keyword."""
         try:
-            self.service.check_limit()
-        except (error.LimitQueryError) as e:
-            logging.info(e)
-            return print(e)
+            self.service.check_usage_limits()
+        except error.LimitQueryError as e:
+            logging.warning(e)
+            print(e)
+            return
         keyword = self.interface.ask_keyword()
         category = self.interface.ask_category()
         pagesize = self.interface.ask_pagesize()
@@ -209,16 +215,19 @@ class CliApp:
             "country": country
         }
         self.service.create_query(**query_options)
-        logging.info("Succes create query!")
-        self.news_navigation()
+        logging.info(
+            f"Query created successfully with options: {query_options}"
+        )
+        self.navigate_news_pages()
     
     def run_everything_news(self):
         """Run scenario to fetch all news articles by keyword"""
         try:
-            self.service.check_limit()
-        except (error.LimitQueryError) as e:
+            self.service.check_usage_limits()
+        except error.LimitQueryError as e:
             logging.info(e)
-            return print(e)
+            print(e)
+            return
         keyword = self.interface.ask_keyword()
         language = self.interface.ask_language()
         pagesize = self.interface.ask_pagesize()
@@ -237,37 +246,50 @@ class CliApp:
             query_options["to_date"] = self.interface.ask_date_to()
 
         self.service.create_query(**query_options)
-        logging.info("Succes create query!")
-        self.news_navigation()
+        logging.info(
+            f"Query created successfully with options: {query_options}"
+        )
+        self.navigate_news_pages()
 
-    def show_saved_news(self):
-        """Show all saved news in database"""
+    def show_saved_news(self) -> None:
+        """
+        Display saved news from the database 
+        and provide options to delete or export them.
+        """
         news = self.db.get_saved_news()
+        if not news:
+            print("No saved news found in the database.")
+            logging.info("No saved news found.")
+            return
         self.display_news(news, display_stats=False)
-        logging.info(f"Get {len(news)} news from database")
-        choice = self.interface.ask_delet_saved_news()
+
+        logging.info(f"Retrieved {len(news)} saved news from database.")
+        
+        choice = self.interface.ask_delete_saved_news()
         if choice == 1:
             self.db.delete_saved_news()
-            print("All saved news from the database has been deleted.!")
-            logging.info(f"Deleted {len(news)} news from database")
+            print("All saved news have been deleted from the database.")
+            logging.info(f"Deleted {len(news)} saved news from database.")
         elif choice == 2:
             self.service.export_to_csv(news)
-            print("Saved files exported to a csv file!")
+            print("Saved news exported to CSV file.")
             logging.info(f"Exported {len(news)} news, in CSV file")
         elif choice == 3:
             self.service.cache.export_to_json(news)
-            print("Saved files exported to a json file!")
-            logging.info(f"Exported {len(news)} news, in JSON file")
+            print("Saved news exported to JSON file.")
+            logging.info(f"Exported {len(news)} saved news to CSV file.")
         elif choice == 4:
-            return True
+            return
     
-    def translated_top_news(self) -> None:
-        """Run scenario for fetching top news."""
+    def run_translated_top_news(self) -> None:
+        """Run scenario for fetching top news with translation support."""
+
         try:
-            self.service.check_limit(translator=True)
+            self.service.check_usage_limits(translator=True)
         except (error.LimitQueryError, error.LimitTranslatorError) as e:
             logging.info(e)
-            return print(e)
+            print(e)
+            return
         translate = self.interface.ask_translate_mode()
         keyword = self.interface.ask_keyword()
         sorted_by = self.interface.ask_sorted_by()
@@ -285,29 +307,16 @@ class CliApp:
             query_options["to_date"] = self.interface.ask_date_to()
 
         self.service.create_query(**query_options)
-        logging.info("Succes create query!")
-        self.news_navigation(language="ua")
+        logging.info(
+            f"Successfully created query with options: {query_options}"
+        )
+        self.navigate_news_pages(language="uk")
 
-        
-def log_uncaught_exceptions(exc_type, exc_value, exc_traceback):
-    logging.critical(
-        "Uncaught exception", exc_info=(exc_type, exc_value, exc_traceback)
-    )
 if __name__ == "__main__":
+    AppLogger.setup()
+    sys.excepthook = AppLogger.log_uncaught_exceptions
+
     cli = CliApp()
-
-    Path("logs").mkdir(exist_ok=True)
-
-    logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(message)s",
-    datefmt="%Y-%m-%d %H:%M:%S",
-    handlers=[
-        logging.FileHandler("logs/app.log", encoding="utf-8"),
-        # logging.StreamHandler()
-        ]
-    )
-    sys.excepthook = log_uncaught_exceptions
-    cli.run()
+    cli.run_cli()
         
         
