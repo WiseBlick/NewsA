@@ -4,7 +4,7 @@ from typing import Any
 
 import config
 from cli import error
-from models import NewsArticle
+
 
 class NewsAPI():
     """
@@ -27,20 +27,19 @@ class NewsAPI():
         Fetch news data from NewsAPI using custom parameters.
         """
 
-        news: dict[str, Any] = {}
-        response = requests.get(
-            url, params=params, timeout=15
-        )
+        response_data: dict[str, Any] = {}
         try:
+            response = requests.get(
+                url, params=params, timeout=15
+            )
             response.raise_for_status()
-            news = response.json()
-            news["category"] = params.get("category")
-        except Exception as e:
-            logging.warning(f"Error fetching data from NewsAPI: {e}")
-        
-        if news.get("status") == "error":
-                raise error.StatusResponseError(news)
-        return news
+            response_data = response.json()
+            response_data["category"] = params.get("category")
+        except requests.exceptions.RequestException as e:
+            logging.warning(f"Network error fetching data from NewsAPI: {e}")
+            # TODO add NetworkError in error
+            raise error.NetworkError(str(e))
+        return response_data
     
     def fetch_one_top_news(self, category: str, page: int)-> dict[str, Any]:
         """

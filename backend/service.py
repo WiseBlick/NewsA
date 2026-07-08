@@ -13,6 +13,7 @@ from db.database import NewsStorage
 from cli import error
 from .cache import CacheService
 from .api_client import NewsAPI
+from .news_buffer import NewsBuffer
 
 
 
@@ -30,6 +31,7 @@ class NewsService:
         self.api = NewsAPI()
         self.cache = CacheService()
         self.translator = translator
+        self.buffer = NewsBuffer()
         self._init_state()
 
     def _init_state(self) -> None:
@@ -47,7 +49,7 @@ class NewsService:
 
         # News statistics
         self.total_results = 0
-        self.total_news_in_cache = 0
+        self.total_news_in_buffer = 0
         
     def reset_query_state(self) -> None:
         """Reset pagination, user parameters, and statistics to initial state."""
@@ -95,10 +97,10 @@ class NewsService:
         return selected_categories
     
     def create_query(self, **kwargs: Any) -> None:
-        """Form dict params, clear cache and create query"""
+        """Form dict params, clear buffer and create query"""
         self.reset_query_state()
         self.form_params(**kwargs)
-        self.cache.reset_cache()
+        self.buffer.clear_buffer()
     
     def form_params(self, **kwargs: Any) -> None:
         """
@@ -173,12 +175,12 @@ class NewsService:
             return True
         return False
 
-    def page_exists_in_cache(self) -> bool:
-        """Check if the requested page exists in the cache."""
-        available_cached_news = self.total_news_in_cache - (
+    def page_exists_in_buffer(self) -> bool:
+        """Check if the requested page exists in the buffer."""
+        available_buffered_news = self.total_news_in_buffer - (
                 self.current_page * self.user_pagesize
             )
-        if available_cached_news >= 0 or (
+        if available_buffered_news >= 0 or (
             self.params["page"] > self.compensated_total_pages
         ):
             return True
@@ -186,77 +188,84 @@ class NewsService:
     
     def get_news(
             self, page_direction: Literal["next", "prev"]
-    ) -> None | dict[str, Any]:
+    ) -> list[NewsArticle] | None:
         """
-        Retrieve news for the next or previous page, using cache if available.
+        Retrieve news for the next or previous page.
         """
-
         if self.update_current_page(page_direction):
-            if self.page_exists_in_cache():
+            if self.page_exists_in_buffer():
                 
-                return self.cache.get_current_page_news(
+                return self.buffer.get_page(
                     self.current_page, 
                     self.user_pagesize
                 )
         return self.get_news_from_api()
     
-    def get_news_from_api(self) -> dict[str, Any] | None:
+    def get_news_from_api(self) -> list[NewsArticle] | None:
         """
-        Fetch news from API, apply translation if enabled, save to cache, 
-        and return current page.
+        Retrieve news from the API, apply translation when enabled,
+        add results to the buffer, and return articles for the current page.
         """
-        news = self.load_news()
-        if not news:
+
+        pack_news = self.load_news()
+        if not pack_news:
             return None
         
         if self.translate_mode:
-            news, chars_count = self.translator.translate_by_key(
-                    news, self.translate_mode
+            pack_news, chars_count = self.translator.translate_by_key(
+                    pack_news, self.translate_mode
                 )
             self.cache.save_daily_stats_count("chars_count", chars_count)
 
-        self.cache.save_news(news)
-        
-        return self.cache.get_current_page_news(
+        self.buffer.add_articles(pack_news)
+
+        return self.buffer.get_page(
                     self.current_page, 
                     self.user_pagesize
                 )
-         
-    def load_news(self) -> dict[str, Any] | None:
+    
+    def load_news(self) -> list[NewsArticle]:
         """
-        Load news from NewsAPI with pagination, process responses,
-          and return aggregated results.
-          """
+        Load news from NewsAPI with pagination, validate and process responses,
+        and return aggregated results.
+        """
         self.news_count: int = 0
         self.empty_responses_count: int = 0
-        pack_news: dict[str, Any] = {}
-
+        pack_news: list[NewsArticle] = []
         while True:
             self.cache.save_daily_stats_count("query_count", 1)
-            news = self.api.fetch_news_by_params(self.endpoint_url, self.params)
-            
-            if news.get("totalResults") == 0:
-                return None
-            
+            response_data = self.api.fetch_news_by_params(
+                self.endpoint_url, self.params
+            )
+            response_data = self.validate_response(response_data)
+            news = self. normalize_articles(response_data)
             pack_news, current_count = self.process_news_response(
                 pack_news, news
             )
-            
             if not self.should_continue_loading_news(current_count):
                 return pack_news
     
+    def validate_response(self, news: dict[str, Any]) -> dict[str, Any]:
+
+        self.response_status: str = news.get("status", 0)
+        self.total_results: int = news.get("totalResults", 0)
+        if news.get("status") == "error":
+                raise error.StatusResponseError(news)
+        
+        if news.get("totalResults", 0) == 0:
+                # TODO add TotalResultsError in error
+                raise error.TotalResultsError()
+        return news
+        
     def process_news_response(
-            self, pack_news: dict[str, Any], news: dict[str, Any]
-    ) -> tuple[dict[str, Any], int]:
+            self, pack_news: list[NewsArticle], news: list[NewsArticle]
+    ) -> tuple[list[NewsArticle], int]:
         """
         Process API response: update news dict, counters, and page statistics.
         """
-
-        pack_news = self.build_news_dict(pack_news, news)
+        pack_news.extend(news)
         self.params["page"] = self.params.get("page", 1) + 1
-
-        current_count: int = len(news.get("articles", []))
-        self.total_results: int = news.get("totalResults", 0)
+        current_count: int = len(news)
         logging.info(
             f"Finished request: got {current_count} news "
             f"(needed {self.user_pagesize}, "
@@ -288,15 +297,15 @@ class NewsService:
         return False
     
     def update_page_stats(self, current_count: int) -> None:
-        """Update cached news counters and calculate total pages if not set."""
-        self.total_news_in_cache += current_count
+        """Update buffered news counters and calculate total pages if not set."""
+        self.total_news_in_buffer += current_count
         
         if self.total_results > 0 and self.total_pages == 0:
             self.compensated_total_pages = math.ceil(
                     self.total_results / self.params["pagesize"]
             )
         self.total_pages = math.ceil(
-            self.total_news_in_cache / self.user_pagesize
+            self.total_news_in_buffer / self.user_pagesize
             )
     
     def build_news_dict(
@@ -358,7 +367,7 @@ class NewsService:
             self.params.get("pagesize", 5) * (self.current_page) + 1
         )
         # Show "next" option if one more news is available
-        if self.total_news_in_cache > self.current_page * self.user_pagesize:
+        if self.total_news_in_buffer > self.current_page * self.user_pagesize:
             next_page = True
         
         return prev_page, next_page

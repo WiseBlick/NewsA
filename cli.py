@@ -37,7 +37,6 @@ class CliApp:
                 print("We couldn’t find any news for your query. "
                       "Try refining your search terms.")
                 break
-            news = self.service.normalize_articles(news)
             self.display_news(news, language=language)
             
             navigation_command = self.interface.get_navigation_input()
@@ -49,7 +48,6 @@ class CliApp:
 
     def _handle_save_news(self) -> None:
         """Save news to database and log results."""
-        # тут треба перекинути в service
         added_news, skipped_news = self.db.save_news()
         print(f"Successfully saved news: {added_news}")
 
@@ -97,7 +95,7 @@ class CliApp:
         print(
             f"Compensated total pages: {self.service.compensated_total_pages}"
         )
-        print(f"Total news in cache: {self.service.total_news_in_cache}")
+        print(f"Total news in cache: {self.service.total_news_in_buffer}")
 
         logging.info(
             "Query statistics: "

@@ -54,8 +54,7 @@ class NewsStorage:
             )
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             '''
-        news = self.service.cache.get_data_from_cache()
-        news = self.service.normalize_articles(news)
+        news = self.service.buffer.news
         for article in news:
             try:
                 self.cursor.execute(query_news, (

@@ -3,6 +3,7 @@ from deep_translator import MyMemoryTranslator
 from typing import Any
 
 import config
+from models import NewsArticle
 
 
 class TranslatorService:
@@ -19,8 +20,8 @@ class TranslatorService:
         )
     
     def translate_by_key(
-            self, news: dict[str, Any], keys: str | list[str]
-    ) -> tuple[dict[str, Any], int]:
+            self, news: list[NewsArticle], keys: str | list[str]
+    ) -> tuple[list[NewsArticle], int]:
         """
         Translate values of one or multiple keys in all articles 
         and return updated news with character count.
@@ -32,8 +33,8 @@ class TranslatorService:
 
         for key in keys:
             values = [
-                article.get(key, "") or "" 
-                for article in news.get("articles", [])
+                getattr(article, key, "") or "" 
+                for article in news
             ]
             chars_count += sum(len(v) for v in values)
 
@@ -49,6 +50,6 @@ class TranslatorService:
                 translated_values = values
 
             for i, translated in enumerate(translated_values):
-                news["articles"][i][key] = translated
+                setattr(news[i], key, translated)
 
         return news, chars_count
