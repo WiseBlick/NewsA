@@ -6,8 +6,8 @@ from models import NewsArticle
 from backend.service import NewsService
 from cli import error
 from cli.interface import Interface
-from db.database import NewsStorage
-from translation.translator_service import TranslatorService
+from cli.info_display import InfoDisplay
+
 
 
 class CliApp:
@@ -17,9 +17,8 @@ class CliApp:
     """
 
     def __init__(self):
-        self.translator = TranslatorService()
-        self.service = NewsService(self.translator)
-        self.db = NewsStorage(self.service)
+        self.display = InfoDisplay()
+        self.service = NewsService()
         self.interface = Interface(self.service)
         
     def navigate_news_pages(self, language: str = "en") -> None:
@@ -48,21 +47,23 @@ class CliApp:
 
     def _handle_save_news(self) -> None:
         """Save news to database and log results."""
-        added_news, skipped_news = self.db.save_news()
-        print(f"Successfully saved news: {added_news}")
+        news_summary = self.service.save_news_to_db()
+        print(f"Successfully saved news: {news_summary["added_news"]}")
 
-        if skipped_news > 0:
-            print(f"Skipped news: {skipped_news}")
+        if news_summary["skipped_news"] > 0:
+            print(f"Skipped news: {news_summary["skipped_news"]}")
 
     def display_news(
-            self, news: list[NewsArticle], display_stats: bool = True, language: str = "en"
+            self, news: list[NewsArticle],
+            display_stats: bool = True,
+            language: str = "en"
     ) -> None:
         """
         Display formatted news articles with localized labels 
         and optional statistics.
         """
 
-        lang = self.interface.display.get_localized_labels(language)
+        lang = self.display.get_localized_labels(language)
         for value in news:
             if value.category:
                 print(f"==== {value.category.capitalize()} ====")
@@ -83,7 +84,7 @@ class CliApp:
             self.display_stats()
 
     def display_stats(self) -> None:
-        """Display statistics about the current page and cache usage."""
+        """Display statistics about the current page and buffer usage."""
 
         separator = "-" * 50
         print(separator)
@@ -95,15 +96,15 @@ class CliApp:
         print(
             f"Compensated total pages: {self.service.compensated_total_pages}"
         )
-        print(f"Total news in cache: {self.service.total_news_in_buffer}")
+        print(f"Total news loaded: {self.service.total_news_in_buffer}")
 
         logging.info(
             "Query statistics: "
             f"Total queries = "
-            f"{self.service.cache.daily_stats['query_count']}, "
+            f"{self.service.file_storage.daily_stats['query_count']}, "
             f"MyMemory chars used = "
-            f"{self.service.cache.daily_stats['chars_count']}, "
-            f"Date = {self.service.cache.daily_stats['date']}"
+            f"{self.service.file_storage.daily_stats['chars_count']}, "
+            f"Date = {self.service.file_storage.daily_stats['date']}"
         )
 
     def display_menu(self) -> None:
@@ -137,7 +138,7 @@ class CliApp:
             "2": ("Top news by category", self.run_top_news),
             "3": ("Top news by keyword", self.run_keyword_top_news),
             "4": ("All news by keyword", self.run_everything_news),
-            "5": ("Saved news", self.show_saved_news),
+            "5": ("Saved news", self.show_news_from_db),
             "6": ("Translated top news", self.run_translated_top_news)
         }
 
@@ -249,12 +250,12 @@ class CliApp:
         )
         self.navigate_news_pages()
 
-    def show_saved_news(self) -> None:
+    def show_news_from_db(self) -> None:
         """
         Display saved news from the database 
         and provide options to delete or export them.
         """
-        news = self.db.get_saved_news()
+        news = self.service.get_news_from_db()
         if not news:
             print("No saved news found in the database.")
             logging.info("No saved news found.")
@@ -263,21 +264,10 @@ class CliApp:
 
         logging.info(f"Retrieved {len(news)} saved news from database.")
         
-        choice = self.interface.ask_delete_saved_news()
-        if choice == 1:
-            self.db.delete_saved_news()
-            print("All saved news have been deleted from the database.")
-            logging.info(f"Deleted {len(news)} saved news from database.")
-        elif choice == 2:
-            self.service.export_to_csv(news)
-            print("Saved news exported to CSV file.")
-            logging.info(f"Exported {len(news)} news, in CSV file")
-        elif choice == 3:
-            self.service.cache.export_to_json(news)
-            print("Saved news exported to JSON file.")
-            logging.info(f"Exported {len(news)} saved news to CSV file.")
-        elif choice == 4:
-            return
+        choice = self.interface.ask_news_action()
+        if choice == 4:
+         return
+        self.handle_news_action(choice, news)
     
     def run_translated_top_news(self) -> None:
         """Run scenario for fetching top news with translation support."""
@@ -310,6 +300,17 @@ class CliApp:
         )
         self.navigate_news_pages(language="uk")
 
+    def handle_news_action(self, choice, news) -> None:
+        """Handle the user's selected action for saved news."""
+        message, log_message = self.display.news_action(
+            choice, 
+            self.service.total_results
+        )
+        self.service.execute_news_action(choice, news)
+        print(message)
+        logging.info(log_message)
+        return
+    
 if __name__ == "__main__":
     AppLogger.setup()
     sys.excepthook = AppLogger.log_uncaught_exceptions

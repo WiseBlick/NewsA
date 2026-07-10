@@ -12,8 +12,7 @@ class NewsStorage:
     Provides methods to create tables, insert, update, and query news articles.
     """
     
-    def __init__(self, service: object, db_name: str = "db/news.db") -> None:
-        self.service = service
+    def __init__(self, db_name: str = "storage/news.db") -> None:
         self.conn = sqlite3.connect(db_name)
         self.conn.row_factory = sqlite3.Row
         self.cursor = self.conn.cursor()
@@ -43,10 +42,9 @@ class NewsStorage:
         self.conn.commit()
         logging.info("Table 'saved_news' ensured in database.")
 
-    def save_news(self) -> tuple[int, int]:
-        """Insert normalized news articles from cache into the database."""
-        added_news: int = 0
-        skipped_news: int = 0
+    def save_news_to_db(self, news: list[NewsArticle]) -> dict[str, int]:
+        """Insert normalized news articles from buffer into the database."""
+        news_summary: dict[str, int] = {}
         query_news: str = '''
             INSERT INTO saved_news (
                 source_id, source_name, author, published_at, category, title,
@@ -54,7 +52,6 @@ class NewsStorage:
             )
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             '''
-        news = self.service.buffer.news
         for article in news:
             try:
                 self.cursor.execute(query_news, (
@@ -65,24 +62,23 @@ class NewsStorage:
                     article.count_char, article.url, 
                     article.image_url, self.created_at
                 ))
-                added_news += 1
+                news_summary["added_news"] += 1
             except Exception as e:
-                skipped_news += 1
+                news_summary["skipped_news"] += 1
                 logging.warning(f"Error when save: {e}")
         self.conn.commit()
         
-        return added_news, skipped_news
+        return news_summary
     
-    def get_saved_news(self) -> list[NewsArticle]:
+    def get_news_from_db(self) -> list[NewsArticle]:
         """
         Retrieve all saved news articles from the database 
         as a list of dictionaries.
         """
-        news_data = []
+        news = []
         self.cursor.execute("SELECT * FROM saved_news")
-        news = self.cursor.fetchall()
-        self.service.total_results = len(news)
-        for values in news:
+        news_data = self.cursor.fetchall()
+        for values in news_data:
             article = NewsArticle(
                     source_id=values["source_id"],
                     source_name=values["source_name"],
@@ -97,8 +93,8 @@ class NewsStorage:
                     image_url=values["image_url"],
                 )     
             
-            news_data.append(article) 
-        return news_data
+            news.append(article) 
+        return news
     
     def delete_saved_news(self) -> bool:
         """

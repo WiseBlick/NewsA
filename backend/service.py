@@ -9,11 +9,12 @@ from dataclasses import asdict
 
 import config
 from models import NewsArticle
-from db.database import NewsStorage
+from storage.database import NewsStorage
 from cli import error
-from .cache import CacheService
+from storage.file_storage import FileStorage
 from .api_client import NewsAPI
-from .news_buffer import NewsBuffer
+from storage.news_buffer import NewsBuffer
+from translation.translator_service import TranslatorService
 
 
 
@@ -27,10 +28,11 @@ class NewsService:
     ensuring consistent data processing and presentation.
     """
     
-    def __init__(self, translator: object):
+    def __init__(self):
         self.api = NewsAPI()
-        self.cache = CacheService()
-        self.translator = translator
+        self.file_storage = FileStorage()
+        self.db = NewsStorage()
+        self.translator = TranslatorService()
         self.buffer = NewsBuffer()
         self._init_state()
 
@@ -61,13 +63,13 @@ class NewsService:
         Raises LimitQueryError or LimitTranslatorError if exceeded.
         """
 
-        if self.cache.daily_stats.get(
+        if self.file_storage.daily_stats.get(
             "query_count", 0
         ) >= config.LIMIT_QUERY:
             raise error.LimitQueryError()
         
         if translator:
-            if self.cache.daily_stats.get(
+            if self.file_storage.daily_stats.get(
                 "chars_count", 0
             ) >= config.LIMIT_TRANSLATOR:
                 raise error.LimitTranslatorError()
@@ -79,7 +81,7 @@ class NewsService:
         logging.info("Selected random categories.")
         for i, (category, page) in enumerate(selected_categories, start=1):
             all_news.append(self.api.fetch_one_top_news(category, page))
-            self.cache.save_daily_stats_count("query_count", 1)
+            self.file_storage.save_daily_stats_count("query_count", 1)
             logging.info(f"Completed request {i} to NewsAPI.")
         self.total_results = 1
         return all_news
@@ -215,7 +217,7 @@ class NewsService:
             pack_news, chars_count = self.translator.translate_by_key(
                     pack_news, self.translate_mode
                 )
-            self.cache.save_daily_stats_count("chars_count", chars_count)
+            self.file_storage.save_daily_stats_count("chars_count", chars_count)
 
         self.buffer.add_articles(pack_news)
 
@@ -233,7 +235,7 @@ class NewsService:
         self.empty_responses_count: int = 0
         pack_news: list[NewsArticle] = []
         while True:
-            self.cache.save_daily_stats_count("query_count", 1)
+            self.file_storage.save_daily_stats_count("query_count", 1)
             response_data = self.api.fetch_news_by_params(
                 self.endpoint_url, self.params
             )
@@ -372,15 +374,27 @@ class NewsService:
         
         return prev_page, next_page
     
+    def save_news_to_db(self) -> dict[str, int]:
+        """
+        Save buffered news articles into the database 
+        """
+        return self.db.save_news_to_db(
+            self.buffer.news
+        )
     
-    def export_to_csv(self, news: list[NewsArticle]) -> None:
-        """Export news data into a CSV file with predefined fieldnames."""
-        articles_dict = [asdict(article) for article in news]
-        with open(
-            config.CSV_EXPORT_FILE_NAME, mode="w", newline="", encoding="utf-8"
-        ) as file:
-            writer = csv.DictWriter(
-                file, fieldnames=config.FIELDNAMES, delimiter=";"
-            )
-            writer.writeheader()
-            writer.writerows(articles_dict)
+    def get_news_from_db(self):
+        """Retrieve all saved news from the database"""
+        news = self.db.get_news_from_db()
+        self.total_results = len(news)
+        return news
+    
+    def execute_news_action(self, choice, news):
+        """
+        Execute the selected news action (delete, export to JSON or CSV).
+        """
+        function = {
+            1: lambda: self.db.delete_saved_news(),
+            2: lambda: self.file_storage.export_to_json(news),
+            3: lambda: self.file_storage.export_to_csv(news),
+        }
+        return function[choice]()

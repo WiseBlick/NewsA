@@ -117,4 +117,16 @@ class InfoDisplay():
         }
         return labels.get(language, labels["en"])
             
-       
+    def news_action(self, choice, news_len) -> tuple[str, str]:
+
+        message_dict = {
+            1: "All saved news have been deleted from the database.",
+            2: "Saved news exported to CSV file.",
+            3: "Saved news exported to JSON file."
+        }
+        loggin_dict = {
+            1: f"Deleted {news_len} saved news from database.",
+            2: f"Exported {news_len} news, in CSV file",
+            3: f"Exported {news_len} saved news to CSV file."
+        }
+        return message_dict[choice], loggin_dict[choice]

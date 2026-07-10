@@ -147,7 +147,7 @@ class Interface():
                 continue
             return direction
     
-    def ask_delete_saved_news(self) -> int:
+    def ask_news_action(self) -> int:
         """Asks the user whether to delete all news?"""
         self.display.confirm_delete_news()
         choice = self.ask_and_validate(
@@ -156,6 +156,13 @@ class Interface():
             )
         return choice
     
+    def handle_news_action(self, choice) -> None:
+        message, log_message = self.display.news_action(choice, self.service.total_results)
+        self.service.news_action(choice)
+        print(message)
+        logging.info(log_message)
+        return
+
     def ask_translate_mode(self) -> int:
         """Ask user what translete"""
         self.display.translate()

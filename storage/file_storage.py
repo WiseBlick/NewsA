@@ -1,0 +1,121 @@
+import logging
+import json
+import csv
+from datetime import date
+from pathlib import Path
+from typing import Any
+from dataclasses import asdict
+
+import config
+from models import NewsArticle
+
+
+class FileStorage:
+
+
+    def __init__(self):
+        self.daily_stats: dict[str, Any] = {}
+
+    def export_to_json(self, news: list[NewsArticle], filename: str | None = None
+    ) -> None:
+        """
+        Export news data into a JSON file, using default or custom filename.
+        """
+        articles_dict = [asdict(article) for article in news]
+        path = filename or config.JSON_EXPORT_FILE_NAME
+
+        self.save_to_json_file(
+            path, articles_dict, 
+            "News is save in file",
+            "Error: Failed to save news in file"
+        )
+
+    def save_to_json_file(
+            self,
+            path: str | Path,
+            data: dict[str, Any] | list[NewsArticle],
+            message_log_success: str,
+            message_log_error: str
+        ) -> bool:
+        """
+        Save data into a JSON file, ensuring directory exists 
+        and logging success or failure.
+        """
+
+        path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=2, ensure_ascii=False)
+            logging.info(f"{message_log_success}")
+            return True
+        except Exception as e:
+            logging.warning(f"{message_log_error}: {e}")
+            return False
+    
+    def get_data_from_file(
+            self, filename: str | None = None
+            ) -> dict[str, Any]:
+        """
+        Load and return data from JSON file, 
+        or empty dict if file is missing or invalid.
+        """
+
+        path = filename or config.FILE_DAILY_STATS
+        if not Path(path).exists():
+            return {}
+
+        with open(path, "r", encoding="utf-8") as f:
+            content = f.read().strip()
+            if not content:
+                return {}
+            try:
+                return json.loads(content)
+            except json.JSONDecodeError:
+                return {}
+
+    def save_daily_stats_count(self, stats_name: str, count: int) -> bool:
+        """Save daily statistics count into stats file."""
+
+        path: str | Path = config.FILE_DAILY_STATS
+        daily_stats: dict[str, int] = self.get_data_from_file(filename=path)
+        self.update_daily_stat(daily_stats, stats_name, count)
+        
+        log_label = stats_name.capitalize().replace("_", " ")
+        self.daily_stats = daily_stats
+
+        return self.save_to_json_file(
+                    path, daily_stats, 
+                    f"{log_label} saved (total="
+                    f"{daily_stats[stats_name]}, "
+                    f"date={daily_stats['date']})",
+                    f"Error: {log_label} is not saved!"
+                )
+    
+    def update_daily_stat(
+            self, daily_stats: dict[str, int], stats_name: str, count: int
+    ) -> None:
+        """
+        Update daily statistics: refresh date if needed and increment counter.
+        """
+
+        today = date.today().isoformat()
+        if daily_stats.get("date") != today:
+            daily_stats["date"] = today
+            daily_stats[stats_name] = 0
+        
+        daily_stats[stats_name] = (
+            count + daily_stats.get(stats_name, 0)
+        )
+        return
+    
+    def export_to_csv(self, news: list[NewsArticle]) -> None:
+        """Export news data into a CSV file with predefined fieldnames."""
+        articles_dict = [asdict(article) for article in news]
+        with open(
+            config.CSV_EXPORT_FILE_NAME, mode="w", newline="", encoding="utf-8"
+        ) as file:
+            writer = csv.DictWriter(
+                file, fieldnames=config.FIELDNAMES, delimiter=";"
+            )
+            writer.writeheader()
+            writer.writerows(articles_dict)

@@ -8,8 +8,7 @@ API_KEY = os.getenv("API_KEY")
 MAIL = os.getenv("MAIL")
 CSV_EXPORT_FILE_NAME = Path("exports/news.csv")
 JSON_EXPORT_FILE_NAME = Path("exports/news.json")
-CACHE_FILE_NAME = Path("cache/news.json")
-FILE_DAILY_STATS = Path("cache/query_count.json")
+FILE_DAILY_STATS = Path("stats/query_count.json")
 
 ENDPOINTS = {
     "top_news": "https://newsapi.org/v2/top-headlines",
