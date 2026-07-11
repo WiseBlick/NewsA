@@ -1,4 +1,6 @@
 import logging
+from logging.handlers import TimedRotatingFileHandler
+
 from pathlib import Path
 
 class AppLogger:
@@ -7,15 +9,23 @@ class AppLogger:
     @staticmethod
     def setup() -> None:
         """Configure logging to file and console."""
+
         Path("logs").mkdir(exist_ok=True)
+
         logging.basicConfig(
             level=logging.INFO,
             format="%(asctime)s [%(levelname)s] %(message)s",
             datefmt="%Y-%m-%d %H:%M:%S",
             handlers=[
-                logging.FileHandler("logs/app.log", encoding="utf-8"),
-                # logging.StreamHandler()
-            ]
+                TimedRotatingFileHandler(
+                    filename="logs/app.log",
+                    when="midnight",
+                    interval=1,
+                    backupCount=7,
+                    encoding="utf-8",
+                    utc=False
+                )
+            ],
         )
 
     @staticmethod

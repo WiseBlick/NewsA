@@ -82,7 +82,7 @@ class NewsService:
         for i, (category, page) in enumerate(selected_categories, start=1):
             all_news.append(self.api.fetch_one_top_news(category, page))
             self.file_storage.save_daily_stats_count("query_count", 1)
-            logging.info(f"Completed request {i} to NewsAPI.")
+            logging.info("Completed request %s to NewsAPI.", i)
         self.total_results = 1
         return all_news
     
@@ -171,8 +171,10 @@ class NewsService:
             elif page_direction == "prev":
                  self.current_page -= 1
             logging.info(
-                f"User chose '{page_direction}' option. "
-                f"Current page {self.current_page}."
+                "User chose '%s' option. "
+                "Current page %s.",
+                page_direction,
+                self.current_page
             )
             return True
         return False
@@ -269,9 +271,12 @@ class NewsService:
         self.params["page"] = self.params.get("page", 1) + 1
         current_count: int = len(news)
         logging.info(
-            f"Finished request: got {current_count} news "
-            f"(needed {self.user_pagesize}, "
-            f"requested {self.params['pagesize']})"
+            "Finished request: got %s news "
+            "(needed %s, requested %s)",
+            current_count,
+            self.user_pagesize,
+            self.params['pagesize']
+
         )
         self.update_page_stats(current_count)
         return pack_news, current_count

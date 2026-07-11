@@ -100,11 +100,12 @@ class CliApp:
 
         logging.info(
             "Query statistics: "
-            f"Total queries = "
-            f"{self.service.file_storage.daily_stats['query_count']}, "
-            f"MyMemory chars used = "
-            f"{self.service.file_storage.daily_stats['chars_count']}, "
-            f"Date = {self.service.file_storage.daily_stats['date']}"
+            "Total queries = %s\n"
+            "MyMemory chars used = %s\n"
+            "Date = %s\n",
+            self.service.file_storage.daily_stats['query_count'],
+            self.service.file_storage.daily_stats['chars_count'],
+            self.service.file_storage.daily_stats['date']
         )
 
     def display_menu(self) -> None:
@@ -152,9 +153,17 @@ class CliApp:
             scenario = scenarios.get(input_command)
             if scenario:
                 name, func = scenario
-                logging.info(f"START scenario {input_command}: {name}")
+                logging.info(
+                    "START scenario [%s]: %s",
+                    input_command,
+                    name
+                )
                 func()
-                logging.info(f"END scenario {input_command}: {name}")
+                logging.info(
+                    "END scenario [%s]: %s",
+                    input_command,
+                    name
+                )
             else:
                 print(
                 "❌ Invalid choice. Please enter a valid scenario number."
@@ -168,7 +177,8 @@ class CliApp:
             news = self.service.normalize_articles(news)
             self.display_news(news, display_stats=False)
         logging.info(
-            f"Normalized and displayed {len(all_news)} articles."
+            "Normalized and displayed %s articles.",
+            len(all_news)
         ) 
 
     def run_top_news(self) -> None:
@@ -190,7 +200,8 @@ class CliApp:
         }
         self.service.create_query(**query_options)
         logging.info(
-            f"Query created successfully with options: {query_options}"
+            "Query created successfully with options: %s",
+            query_options
         )
         self.navigate_news_pages()
     
@@ -215,7 +226,8 @@ class CliApp:
         }
         self.service.create_query(**query_options)
         logging.info(
-            f"Query created successfully with options: {query_options}"
+            "Query created successfully with options: %s",
+            query_options
         )
         self.navigate_news_pages()
     
@@ -246,7 +258,8 @@ class CliApp:
 
         self.service.create_query(**query_options)
         logging.info(
-            f"Query created successfully with options: {query_options}"
+            "Query created successfully with options: %s",
+            query_options
         )
         self.navigate_news_pages()
 
@@ -262,7 +275,10 @@ class CliApp:
             return
         self.display_news(news, display_stats=False)
 
-        logging.info(f"Retrieved {len(news)} saved news from database.")
+        logging.info(
+            "Retrieved %s saved news from database.",
+            len(news)
+        )
         
         choice = self.interface.ask_news_action()
         if choice == 4:
@@ -296,7 +312,8 @@ class CliApp:
 
         self.service.create_query(**query_options)
         logging.info(
-            f"Successfully created query with options: {query_options}"
+            "Successfully created query with options: %s",
+            query_options
         )
         self.navigate_news_pages(language="uk")
 

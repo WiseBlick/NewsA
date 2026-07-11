@@ -46,10 +46,10 @@ class FileStorage:
         try:
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(data, f, indent=2, ensure_ascii=False)
-            logging.info(f"{message_log_success}")
+            logging.info(message_log_success)
             return True
         except Exception as e:
-            logging.warning(f"{message_log_error}: {e}")
+            logging.warning("%s: %s", message_log_error, e)
             return False
     
     def get_data_from_file(

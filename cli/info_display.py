@@ -125,8 +125,8 @@ class InfoDisplay():
             3: "Saved news exported to JSON file."
         }
         loggin_dict = {
-            1: f"Deleted {news_len} saved news from database.",
-            2: f"Exported {news_len} news, in CSV file",
-            3: f"Exported {news_len} saved news to CSV file."
+            1: ("Deleted %s saved news from database.", news_len),
+            2: ("Exported %s news, in CSV file", news_len),
+            3: ("Exported %s saved news to CSV file.", news_len)
         }
         return message_dict[choice], loggin_dict[choice]

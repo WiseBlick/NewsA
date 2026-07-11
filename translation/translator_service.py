@@ -41,11 +41,14 @@ class TranslatorService:
             try:
                 translated_values = self.translator.translate_batch(values)
                 logging.info(
-                    f"Translated {len(values)} values for key '{key}'."
+                    "Translated %s values for key '%s'.",
+                    len(values),
+                    key
                 )
             except Exception as e:
                 logging.error(
-                    f"Translation failed! Returning original text. Error: {e}"
+                    "Translation failed! Returning original text. Error: %s",
+                    e
                 )
                 translated_values = values
 

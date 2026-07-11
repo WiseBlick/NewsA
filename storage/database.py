@@ -18,7 +18,10 @@ class NewsStorage:
         self.cursor = self.conn.cursor()
         self.create_table()
         self.created_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        logging.info(f"Connected to database: {Path(db_name).resolve()}")
+        logging.info(
+            "Connected to database: %s",
+            Path(db_name).resolve()
+        )
 
     def create_table(self) -> None:
         """Create required table in the database if it do not exist."""
@@ -65,7 +68,7 @@ class NewsStorage:
                 news_summary["added_news"] += 1
             except Exception as e:
                 news_summary["skipped_news"] += 1
-                logging.warning(f"Error when save: {e}")
+                logging.warning("Error when save: %s", e)
         self.conn.commit()
         
         return news_summary
@@ -110,7 +113,7 @@ class NewsStorage:
             logging.info("All saved news deleted and AUTOINCREMENT reset.")
             return True
         except Exception as e:
-            logging.warning(f"Error deleting saved news: {e}")
+            logging.warning("Error deleting saved news: %s", e)
             return False
     
        

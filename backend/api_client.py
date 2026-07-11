@@ -36,7 +36,7 @@ class NewsAPI():
             response_data = response.json()
             response_data["category"] = params.get("category")
         except requests.exceptions.RequestException as e:
-            logging.warning(f"Network error fetching data from NewsAPI: {e}")
+            logging.warning("Network error fetching data from NewsAPI: %s", e)
             # TODO add NetworkError in error
             raise error.NetworkError(str(e))
         return response_data
@@ -67,8 +67,12 @@ class NewsAPI():
                 data["articles"] = [articles[0]]
         except Exception as e:
             logging.warning(
-                f"Error fetching top news from NewsAPI "
-                f"(category={category}, page={page}): {e}")
+                "Error fetching top news from NewsAPI "
+                "(category=%s, page=%s): %s",
+                category,
+                page,
+                e
+            )
         
         return data
 
