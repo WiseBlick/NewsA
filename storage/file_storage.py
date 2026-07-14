@@ -100,8 +100,11 @@ class FileStorage:
 
         today = date.today().isoformat()
         if daily_stats.get("date") != today:
-            daily_stats["date"] = today
-            daily_stats[stats_name] = 0
+            daily_stats.update({
+                "date": today,
+                "query_count": 0,
+                "chars_count": 0,
+            })
         
         daily_stats[stats_name] = (
             count + daily_stats.get(stats_name, 0)
@@ -112,7 +115,9 @@ class FileStorage:
         """Export news data into a CSV file with predefined fieldnames."""
         articles_dict = [asdict(article) for article in news]
         with open(
-            config.CSV_EXPORT_FILE_NAME, mode="w", newline="", encoding="utf-8"
+            config.CSV_EXPORT_FILE_NAME,
+            mode="w", newline="",
+            encoding="utf-8-sig"
         ) as file:
             writer = csv.DictWriter(
                 file, fieldnames=config.FIELDNAMES, delimiter=";"

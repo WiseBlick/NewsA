@@ -20,7 +20,7 @@ class InvalidDateFormatError(ValidationError):
 
 class InvalidDateRangeError(ValidationError):
     """Raised when the 'From' date is outside the allowed range"""
-    default_message = ("The 'From' date must be yesterday or earlier.")
+    default_message = "The 'From' date must be yesterday or earlier."
 
 class BlockedError(ValidationError):
     """News search is blocked for this option!"""
@@ -39,16 +39,6 @@ class NoDateFromError(CustomBaseError):
     """Raised when the required 'from' date is missing."""
     def __init__(self):
         super().__init__("No date 'from'. Unexpected state.")
-
-class StatusResponseError(CustomBaseError):
-    """Raised when NewsAPI returns a response with status='error'."""
-    def __init__(self, news):
-        super().__init__(
-            f"Response error:\n"
-            f"----- status: {news.get('status', 'error')}\n"
-            f"----- code: {news.get('code', 'error code')}\n"
-            f"----- message: {news.get('message', 'error message')}\n"
-        )
     
 class LimitQueryError(CustomBaseError):
     """Raised when the request limit is exceeded."""
@@ -65,3 +55,49 @@ class LimitTranslatorError(CustomBaseError):
             "The limit for translation requests has been reached. "
             "Please try again later."
         )
+class ResponseError(CustomBaseError):
+    default_message = (
+        "We couldn’t find any news for your query. "
+        "Try refining your search terms."
+    )
+
+    def __init__(self, message=None):
+        super().__init__(message or self.default_message)
+
+class StatusResponseError(ResponseError):
+    """Raised when NewsAPI returns a response with status='error'."""
+    def __init__(self, status, code, api_message):
+        self.status = status
+        self.code = code
+        self.api_message = api_message
+        super().__init__(
+            "We couldn’t find any news for your query. "
+            "Try refining your search terms."
+        )
+class NetworkError(ResponseError):
+    """
+    Raised when a network-related issue occurs while
+    attempting to fetch a response from NewsAPI.
+    """
+    def __init__(self, reason: str):
+        self.details = reason
+        super().__init__("Failed to fetch response from NewsAPI")
+
+class TotalResultsError(ResponseError):
+    """
+    Raised when NewsAPI returns a valid response
+    but no articles are found (totalResults = 0).
+    """
+    def __init__(self, totalresults):
+        self.details = totalresults
+        super().__init__(
+            "We couldn’t find any news for your query.(totalResults = 0)"
+        )
+
+class InvalidResponseError(ResponseError):
+    """
+    Raised when NewsAPI returns nothing
+    """
+    def __init__(self, news):
+        self.details = news
+        super().__init__("We couldn’t find any news for your query.")

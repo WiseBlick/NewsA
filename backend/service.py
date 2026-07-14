@@ -31,7 +31,7 @@ class NewsService:
     def __init__(self):
         self.api = NewsAPI()
         self.file_storage = FileStorage()
-        self.db = NewsStorage()
+        self.db = NewsStorage(config.DATABASE_PATH)
         self.translator = TranslatorService()
         self.buffer = NewsBuffer()
         self._init_state()
@@ -213,7 +213,7 @@ class NewsService:
 
         pack_news = self.load_news()
         if not pack_news:
-            return None
+            raise error.InvalidResponseError(pack_news)
         
         if self.translate_mode:
             pack_news, chars_count = self.translator.translate_by_key(
@@ -239,28 +239,42 @@ class NewsService:
         while True:
             self.file_storage.save_daily_stats_count("query_count", 1)
             response_data = self.api.fetch_news_by_params(
-                self.endpoint_url, self.params
+                self.endpoint_url,
+                self.params
             )
             response_data = self.validate_response(response_data)
-            news = self. normalize_articles(response_data)
+            self._update_response_metadata(response_data)
+            news = self.normalize_articles(
+                response_data,
+                self.params.get("category")
+            )
             pack_news, current_count = self.process_news_response(
-                pack_news, news
+                pack_news,
+                news
             )
             if not self.should_continue_loading_news(current_count):
                 return pack_news
     
     def validate_response(self, news: dict[str, Any]) -> dict[str, Any]:
-
-        self.response_status: str = news.get("status", 0)
-        self.total_results: int = news.get("totalResults", 0)
+        """
+        Validate NewsAPI response and raise appropriate errors
+        """
+        if not news:
+            raise error.InvalidResponseError(news)
         if news.get("status") == "error":
-                raise error.StatusResponseError(news)
-        
+            status = news.get("status")
+            code = news.get("code")
+            api_message = news.get("message")
+            raise error.StatusResponseError(status, code, api_message)
         if news.get("totalResults", 0) == 0:
-                # TODO add TotalResultsError in error
-                raise error.TotalResultsError()
+            raise error.TotalResultsError(news.get("totalResults", 0))
         return news
-        
+    
+    def _update_response_metadata(self, response_data: dict) -> None:
+        """Update response metadata fields."""
+        self.total_results = response_data.get("totalResults", 0)
+        self.status = response_data.get("status")
+
     def process_news_response(
             self, pack_news: list[NewsArticle], news: list[NewsArticle]
     ) -> tuple[list[NewsArticle], int]:
@@ -314,18 +328,12 @@ class NewsService:
         self.total_pages = math.ceil(
             self.total_news_in_buffer / self.user_pagesize
             )
-    
-    def build_news_dict(
-            self, pack_news: dict[str, Any], news: dict[str, Any]
-    ) -> dict[str, Any]:
-        """Merge API response data into the cumulative news dictionary."""
-        pack_news["status"] = news.get("status", "error")
-        pack_news["totalResults"] = news.get("totalResults", 0)
-        pack_news["category"] = news.get("category", None)
-        pack_news.setdefault("articles", []).extend(news.get("articles", []))
-        return pack_news
         
-    def normalize_articles(self, news: dict[str, Any]) -> list[NewsArticle]:
+    def normalize_articles(
+            self,
+            news: dict[str, Any], 
+            category: str | None
+    ) -> list[NewsArticle]:
         """Normalize raw NewsAPI articles into a structured format."""
         news_data = []
         for values in news["articles"]:
@@ -345,7 +353,7 @@ class NewsService:
                     published_at=self.format_date(
                         values.get("publishedAt", None)
                         ),
-                    category=news.get("category"),
+                    category=category,
                     title=values.get("title", "Unknown"),
                     description=values.get("description", "Missing"),
                     content=content,
@@ -403,3 +411,7 @@ class NewsService:
             3: lambda: self.file_storage.export_to_csv(news),
         }
         return function[choice]()
+    
+    def get_daily_stats(self):
+        """Return the current daily statistics stored in file storage."""
+        return self.file_storage.daily_stats

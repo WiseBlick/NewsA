@@ -9,6 +9,7 @@ MAIL = os.getenv("MAIL")
 CSV_EXPORT_FILE_NAME = Path("exports/news.csv")
 JSON_EXPORT_FILE_NAME = Path("exports/news.json")
 FILE_DAILY_STATS = Path("stats/query_count.json")
+DATABASE_PATH = Path("storage/news.db")
 
 ENDPOINTS = {
     "top_news": "https://newsapi.org/v2/top-headlines",

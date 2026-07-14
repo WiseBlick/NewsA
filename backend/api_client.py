@@ -26,19 +26,14 @@ class NewsAPI():
         """
         Fetch news data from NewsAPI using custom parameters.
         """
-
-        response_data: dict[str, Any] = {}
         try:
             response = requests.get(
                 url, params=params, timeout=15
             )
             response.raise_for_status()
             response_data = response.json()
-            response_data["category"] = params.get("category")
         except requests.exceptions.RequestException as e:
-            logging.warning("Network error fetching data from NewsAPI: %s", e)
-            # TODO add NetworkError in error
-            raise error.NetworkError(str(e))
+            raise error.NetworkError(str(e)) from e
         return response_data
     
     def fetch_one_top_news(self, category: str, page: int)-> dict[str, Any]:

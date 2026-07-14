@@ -12,15 +12,15 @@ class NewsStorage:
     Provides methods to create tables, insert, update, and query news articles.
     """
     
-    def __init__(self, db_name: str = "storage/news.db") -> None:
-        self.conn = sqlite3.connect(db_name)
+    def __init__(self, db_path: str) -> None:
+        self.conn = sqlite3.connect(db_path)
         self.conn.row_factory = sqlite3.Row
         self.cursor = self.conn.cursor()
         self.create_table()
         self.created_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         logging.info(
             "Connected to database: %s",
-            Path(db_name).resolve()
+            Path(db_path).resolve()
         )
 
     def create_table(self) -> None:
@@ -47,7 +47,10 @@ class NewsStorage:
 
     def save_news_to_db(self, news: list[NewsArticle]) -> dict[str, int]:
         """Insert normalized news articles from buffer into the database."""
-        news_summary: dict[str, int] = {}
+        news_summary: dict[str, int] = {
+            "added_news": 0,
+            "skipped_news": 0,
+        }
         query_news: str = '''
             INSERT INTO saved_news (
                 source_id, source_name, author, published_at, category, title,

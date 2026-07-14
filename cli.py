@@ -30,12 +30,17 @@ class CliApp:
         while True:
             try:
                 news = self.service.get_news(navigation_command)
-            except error.StatusResponseError as e:
-                logging.warning(e)
-            if not news: 
-                print("We couldn’t find any news for your query. "
-                      "Try refining your search terms.")
-                break
+            except error.ResponseError as e:
+                if isinstance(e, error.StatusResponseError):
+                    logging.warning(
+                        "NewsAPI error: status=%s code=%s message=%s",
+                        e.status, e.code, e.api_message,
+                    )
+                else:
+                    logging.warning("e. Response: %s", e.details)
+                print(e)
+                return
+            
             self.display_news(news, language=language)
             
             navigation_command = self.interface.get_navigation_input()
@@ -97,15 +102,13 @@ class CliApp:
             f"Compensated total pages: {self.service.compensated_total_pages}"
         )
         print(f"Total news loaded: {self.service.total_news_in_buffer}")
-
+        daily_stats = self.service.get_daily_stats()
         logging.info(
             "Query statistics: "
-            "Total queries = %s\n"
-            "MyMemory chars used = %s\n"
-            "Date = %s\n",
-            self.service.file_storage.daily_stats['query_count'],
-            self.service.file_storage.daily_stats['chars_count'],
-            self.service.file_storage.daily_stats['date']
+            "Total queries = %s; MyMemory chars used = %s; Date = %s;",
+            daily_stats.get("query_count"),
+            daily_stats.get("chars_count"),
+            daily_stats.get("date")
         )
 
     def display_menu(self) -> None:
@@ -174,7 +177,7 @@ class CliApp:
         all_news = self.service.fetch_random_news()
         logging.info("Completed fetch_random_news method.")
         for news in all_news:
-            news = self.service.normalize_articles(news)
+            news = self.service.normalize_articles(news, news["category"])
             self.display_news(news, display_stats=False)
         logging.info(
             "Normalized and displayed %s articles.",
