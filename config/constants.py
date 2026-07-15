@@ -1,24 +1,24 @@
-CATEGORIES = [
+CATEGORIES: list[str] = [
     "business", "entertainment", "general",
     "health", "science", "sports", "technology"
     ]
-SORTED_BY = {
+SORTED_BY: dict[str, str] = {
     "not": "Without sorting",
     "relevancy": "Relevancy   -   === This sort may not give all the news ===",
     "popularity": "Popularity   -  === This sort may not find news ===",
     "publishedAt": "Published at",
     }
 
-DATA_RANGE = {
+DATA_RANGE: dict[str | int, str] = {
     "not": "Search all dates",
     1: "Last day",
     2: "Last week",
     3: "last 30 days",
     }
 
-BLOCKED = ["Russian"]
+BLOCKED: list[str] = ["Russian"]
 
-COUNTRIES = {
+COUNTRIES: dict[str, str] = {
     "not": "All country",
     "ar": "Argentina",
     "at": "Austria",
@@ -50,7 +50,7 @@ COUNTRIES = {
     "ua": "Ukraine",
     "us": "United States",
     }
-LANGUAGES = {
+LANGUAGES: dict[str, str] = {
     "not": "All languages",
     "ar": "Arabic",
     "de": "German",
@@ -74,12 +74,12 @@ SORTED_BY_LIST = list(SORTED_BY.items())
 DATA_RANGE_LIST = list(DATA_RANGE.items())
 
 
-FIELDNAMES = [
+FIELDNAMES: list[str] = [
     "source_id", "source_name", "author", "published_at", "category", 
     "title", "description", "content", "count_char", "url", "image_url"
 ]
 
-TRANSLATE_MODE = {
+TRANSLATE_MODE: dict[int, list[int, str | list[str]]] = {
     1: [5, "title"],
     2: [3, ["title", "description"]]
     }

@@ -102,7 +102,7 @@ class NewsStorage:
             news.append(article) 
         return news
     
-    def delete_saved_news(self) -> bool:
+    def delete_saved_news(self) -> None:
         """
         Delete all saved news from the database
         and reset AUTOINCREMENT counter.
@@ -114,9 +114,9 @@ class NewsStorage:
             self.cursor.execute("DELETE FROM sqlite_sequence WHERE name='saved_news'")
             self.conn.commit()
             logging.info("All saved news deleted and AUTOINCREMENT reset.")
-            return True
+            return
         except Exception as e:
             logging.warning("Error deleting saved news: %s", e)
-            return False
+            return
     
        

@@ -1,0 +1,599 @@
+2026-07-14 11:50:04 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 11:50:04 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 11:50:05 [INFO] START scenario [2]: Top news by category
+2026-07-14 11:50:14 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'health', 'pagesize': 5, 'country': 'us'}
+2026-07-14 11:50:14 [INFO] Query count saved (total=1, date=2026-07-14)
+2026-07-14 11:50:15 [CRITICAL] Uncaught exception occurred
+Traceback (most recent call last):
+  File "C:\Lesson\NewsA\cli.py", line 32, in navigate_news_pages
+    news = self.service.get_news(navigation_command)
+  File "C:\Lesson\NewsA\backend\service.py", line 206, in get_news
+    return self.get_news_from_api()
+           ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\backend\service.py", line 214, in get_news_from_api
+    pack_news = self.load_news()
+  File "C:\Lesson\NewsA\backend\service.py", line 245, in load_news
+    response_data = self.validate_response(response_data)
+  File "C:\Lesson\NewsA\backend\service.py", line 266, in validate_response
+    raise error.NoNewsError(news)
+cli.error.NoNewsError: {'status': 'ok', 'totalResults': 69, 'articles': [{'source': {'id': None, 'name': 'WMUR Manchester'}, 'author': 'Kendra Broddus', 'title': 'What to know: Two cases of cyclosporiasis confirmed in NH, DHHS says - WMUR', 'description': "The Centers for Disease Control and Prevention is tracking cases of cyclosporiasis, a parasitic infection, in 31 states — including New Hampshire. Here's what you need to know.", 'url': 'https://www.wmur.com/article/new-hampshire-cyclosporiasis-cases/71910865', 'urlToImage': 'https://kubrick.htvapps.com/vidthumb/45632cca-ac3e-49aa-88f9-2438d7ba2fbe/dbbc9e67-99ba-4472-b793-188e61be6df5.jpg?crop=0.816xw:0.817xh;0.184xw,0&resize=1200:*', 'publishedAt': '2026-07-13T02:16:00Z', 'content': 'MANCHESTER, N.H. —The Centers for Disease Control and Prevention is tracking cases of cyclosporiasis, a parasitic infection, in 31 states including New Hampshire. \r\nCyclosporiasis is an intestinal il… [+1683 chars]'}, {'source': {'id': None, 'name': 'BBC News'}, 'author': None, 'title': "How Indian scientists are mapping the brain's last frontier - BBC", 'description': "India's new brainstem atlas offers scientists an unprecedented map of one of the brain's least known regions.", 'url': 'https://www.bbc.com/news/articles/cg53l737v1qo', 'urlToImage': 'https://ichef.bbci.co.uk/news/1024/branded_news/8230/live/dff3e310-79da-11f1-a400-b302bc872d47.jpg', 'publishedAt': '2026-07-13T00:08:11Z', 'content': 'Partha Mitra, a brain scientist at the prestigious New York-based Cold Spring Harbor Laboratory who has worked with SGBC, says detailed brain atlases like this could have a "transformative impact" on… [+151 chars]'}, {'source': {'id': None, 'name': 'New York Post'}, 'author': 'Zain Khan', 'title': 'Exclusive | Extremely rare cancer striking kids in rich SoCal city takes worrying turn — as possible cause emerges - New York Post', 'description': 'In a statement to The California Post, the Ladera Ranch Maintenance Corporation (LARMAC), which oversees landscaping throughout the community, expressed sympathy for affected families but said ther…', 'url': 'https://nypost.com/2026/07/12/us-news/extremely-rare-cancer-striking-kids-in-rich-socal-city-takes-worrying-turn-as-possible-cause-emerges/', 'urlToImage': 'https://nypost.com/wp-content/uploads/sites/2/2026/07/134202453.jpg?quality=75&strip=all&w=1200', 'publishedAt': '2026-07-12T19:45:00Z', 'content': 'Families in a rich California enclave have claimed an extremely rare cancer has struck more people than first feared and that its root cause could be due to the rampant use of pesticides.\r\nLocals in … [+7765 chars]'}, {'source': {'id': None, 'name': 'New York Post'}, 'author': 'Rachel Sacks', 'title': 'It’s not just Depo-Provera — study links 5 more birth control drugs to brain tumor risk - New York Post', 'description': 'Women who use Depo-Provera or other hormonal birth control pills face a higher risk of developing a slow-growing rare brain tumor, known as a meningioma.', 'url': 'https://nypost.com/2026/07/12/health/study-links-5-more-birth-control-drugs-to-brain-tumor-risk/', 'urlToImage': 'https://nypost.com/wp-content/uploads/sites/2/2026/07/134201733.jpg?quality=75&strip=all&w=1200', 'publishedAt': '2026-07-12T19:09:00Z', 'content': 'Women who use Depo-Provera face a higher risk of developing a slow-growing brain tumor, known as a meningioma, while the contraceptives maker, Pfizer,\xa0faces hundreds of lawsuits\xa0claiming that it was … [+3099 chars]'}, {'source': {'id': None, 'name': 'Newser'}, 'author': 'Jenn Gidman', 'title': 'Creatine May Do More Than Boost Muscle Performance - Newser', 'description': 'Scientists say supplement often used by gym rats may also help fight cancer', 'url': 'https://www.newser.com/story/392540/that-powder-you-put-in-your-gym-shake-may-have-another-benefit.html', 'urlToImage': 'https://cdn.newser.com/image/1697707-12-20260712140417.jpeg', 'publishedAt': '2026-07-12T18:45:00Z', 'content': "Creatine's reputation as a gym staple may be getting an upgrade. UCLA researchers report that the supplement, best known for boosting muscle performance, also appears to energize key immune cells tha… [+394 chars]"}, {'source': {'id': None, 'name': 'WKRN News 2'}, 'author': 'Cereese Blose, Liz DeSantis', 'title': 'Second measles case recorded in Tennessee - WKRN News 2', 'description': 'The Tennessee Department of Health on Saturday\xa0confirmed a second case of measles in Middle Tennessee.', 'url': 'https://www.wkrn.com/news/local-news/second-measles-case-recorded-in-tennessee/', 'urlToImage': 'https://www.wkrn.com/wp-content/uploads/sites/73/2026/02/GettyImages-1359395701.jpg?w=1280', 'publishedAt': '2026-07-12T17:59:10Z', 'content': 'NASHVILLE, Tenn. (WKRN) The Tennessee Department of Health on Saturday\xa0confirmed a second case of measles in middle Tennessee. \r\nThis comes after the Metro Public Health Department issued an alert Fr… [+3705 chars]'}, {'source': {'id': None, 'name': 'Thetimes.com'}, 'author': 'Eleanor Hayward', 'title': '‘Pain like I’ve never had’: women on the trauma of womb procedure - The Times', 'description': 'Over 70,000 hysteroscopies are performed each year but hospitals do not routinely offer sedation or anaesthetic in what campaigners say is ‘medical misogyny’', 'url': 'https://www.thetimes.com/uk/healthcare/article/pain-women-womb-procedure-trauma-hfmnjgz56', 'urlToImage': 'https://www.thetimes.com/imageserver/image/ac0d4e14-af3c-4921-ac3f-638535c9e52b.jpg?strip=all&format=webp&crop=4184px%2C2353px%2C0px%2C208px&resize=1200', 'publishedAt': '2026-07-12T17:25:34Z', 'content': None}]}
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Lesson\NewsA\cli.py", line 333, in <module>
+    cli.run_cli()
+    ~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 158, in run_cli
+    func()
+    ~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 203, in run_top_news
+    self.navigate_news_pages()
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 34, in navigate_news_pages
+    logging.warning(e.log_message)
+                    ^^^^^^^^^^^^^
+AttributeError: 'NoNewsError' object has no attribute 'log_message'
+2026-07-14 11:58:08 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 11:58:08 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 11:58:08 [INFO] START scenario [2]: Top news by category
+2026-07-14 11:58:11 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'general', 'pagesize': 5, 'country': 'us'}
+2026-07-14 11:58:11 [INFO] Query count saved (total=2, date=2026-07-14)
+2026-07-14 11:58:12 [WARNING] We couldn’t find any news for your query.Response = ok
+2026-07-14 11:58:12 [INFO] END scenario [2]: Top news by category
+2026-07-14 12:03:49 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 12:03:49 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 12:03:50 [INFO] START scenario [2]: Top news by category
+2026-07-14 12:03:53 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'science', 'pagesize': 7, 'country': 'us'}
+2026-07-14 12:03:53 [INFO] Query count saved (total=3, date=2026-07-14)
+2026-07-14 12:03:53 [WARNING] We couldn’t find any news for your query.Response = ok
+2026-07-14 12:03:53 [INFO] END scenario [2]: Top news by category
+2026-07-14 12:06:31 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 12:06:31 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 12:06:32 [INFO] START scenario [2]: Top news by category
+2026-07-14 12:06:34 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'entertainment', 'pagesize': 6, 'country': 'us'}
+2026-07-14 12:06:34 [INFO] Query count saved (total=4, date=2026-07-14)
+2026-07-14 12:06:35 [WARNING] We couldn’t find any news for your query.Response = ok
+2026-07-14 12:06:35 [INFO] END scenario [2]: Top news by category
+2026-07-14 12:06:58 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 12:06:58 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 12:06:59 [INFO] START scenario [2]: Top news by category
+2026-07-14 12:07:02 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'science', 'pagesize': 5, 'country': 'us'}
+2026-07-14 12:07:02 [INFO] Query count saved (total=5, date=2026-07-14)
+2026-07-14 12:07:03 [WARNING] We couldn’t find any news for your query.Response = ok
+2026-07-14 12:07:03 [INFO] END scenario [2]: Top news by category
+2026-07-14 13:03:37 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 13:03:37 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 13:03:38 [INFO] START scenario [2]: Top news by category
+2026-07-14 13:03:40 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'general', 'pagesize': 6, 'country': 'us'}
+2026-07-14 13:03:40 [INFO] Query count saved (total=6, date=2026-07-14)
+2026-07-14 13:03:41 [INFO] Finished request: got 7 news (needed 6, requested 9)
+2026-07-14 13:03:41 [INFO] Query statistics: Total queries = 6; MyMemory chars used = 0; Date = 2026-07-14;
+2026-07-14 13:03:43 [INFO] END scenario [2]: Top news by category
+2026-07-14 13:03:56 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 13:03:56 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 13:03:57 [INFO] START scenario [2]: Top news by category
+2026-07-14 13:04:00 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'science', 'pagesize': 5, 'country': 'us'}
+2026-07-14 13:04:00 [INFO] Query count saved (total=7, date=2026-07-14)
+2026-07-14 13:04:01 [INFO] Finished request: got 8 news (needed 5, requested 8)
+2026-07-14 13:04:01 [INFO] Query statistics: Total queries = 7; MyMemory chars used = 0; Date = 2026-07-14;
+2026-07-14 13:04:12 [INFO] END scenario [2]: Top news by category
+2026-07-14 13:04:14 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 13:04:14 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 13:04:15 [INFO] START scenario [2]: Top news by category
+2026-07-14 13:04:19 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'science', 'pagesize': 6, 'country': 'us'}
+2026-07-14 13:04:19 [INFO] Query count saved (total=8, date=2026-07-14)
+2026-07-14 13:04:19 [CRITICAL] Uncaught exception occurred
+Traceback (most recent call last):
+  File "C:\Lesson\NewsA\cli.py", line 32, in navigate_news_pages
+    news = self.service.get_news(navigation_command)
+  File "C:\Lesson\NewsA\backend\service.py", line 206, in get_news
+    return self.get_news_from_api()
+           ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\backend\service.py", line 214, in get_news_from_api
+    pack_news = self.load_news()
+  File "C:\Lesson\NewsA\backend\service.py", line 245, in load_news
+    response_data = self.validate_response(response_data)
+  File "C:\Lesson\NewsA\backend\service.py", line 265, in validate_response
+    raise error.NoNewsError(news)
+cli.error.NoNewsError: We couldn’t find any news for your query.Response = {'status': 'ok', 'totalResults': 42, 'articles': [{'source': {'id': None, 'name': 'Forbes'}, 'author': 'Jamie Carter', 'title': 'Perseid Meteor Shower Returns This Week Under An ‘Earthshine’ Moon - Forbes', 'description': 'North America’s celestial highlights for the week ahead, which also apply to mid-northern latitudes in the northern hemisphere. This week, the Perseids begin.', 'url': 'https://www.forbes.com/sites/jamiecartereurope/2026/07/13/perseid-meteor-shower-returns-this-week-under-an-earthshine-moon/', 'urlToImage': 'https://imageio.forbes.com/specials-images/imageserve/6a42414e59161a98bbae6988/0x0.jpg?format=jpg&height=900&width=1600&fit=bounds', 'publishedAt': '2026-07-13T04:00:00Z', 'content': 'Here comes a classic crescent moon-and-meteors week. Tuesday, July 14, sees a new moon when our natural satellite is roughly between Earth and the sun after which it will emerge into the post-sunset … [+4255 chars]'}, {'source': {'id': None, 'name': 'Rediff.com'}, 'author': 'SHOBHA WARRIER', 'title': "25 Year Old Building India's Spaceplane - Rediff", 'description': "'ISRO is planning to build a Bharatiya Antariksh Station by 2030. So, our goal is to create a vehicle that can supply modules to the Bharatiya Antariksh Station and bring the products back.'", 'url': 'https://www.rediff.com/getahead/report/25-year-olds-big-dream-manufacturing-in-space/20260713.htm', 'urlToImage': 'https://im.rediff.com/1200-630/getahead/2026/jul/08andurax1.jpg', 'publishedAt': '2026-07-13T03:39:01Z', 'content': "'ISRO is planning to build a Bharatiya Antariksh Station by 2030. So, our goal is to create a vehicle that can supply modules to the Bharatiya Antariksh Station and bring the products back.'\r\nIMAGE: … [+10401 chars]"}, {'source': {'id': None, 'name': 'ScienceAlert'}, 'author': 'David Nield', 'title': 'Light Can Act as a Quantum Brake to Slow Movement in The Nanoworld, Scientists Discover - ScienceAlert', 'description': 'The fundamentals of light continue to fascinate scientists and reveal new secrets – including how its effects can be counterintuitive.', 'url': 'https://www.sciencealert.com/light-can-act-as-a-quantum-brake-to-slow-movement-in-the-nanoworld-scientists-discover', 'urlToImage': 'https://www.sciencealert.com/images/2026/07/LightSpiral.jpg', 'publishedAt': '2026-07-13T01:48:16Z', 'content': 'The fundamentals of light continue to fascinate scientists and reveal new secrets including how its effects can be counterintuitive.\r\nConventional wisdom suggests that light adds energy to heat up pa… [+4207 chars]'}, {'source': {'id': None, 'name': 'Space Daily'}, 'author': None, 'title': 'A rare meteorite examined in 2026 revealed evidence of a Moon-sized world that orbited the young Sun more than 4.5 billion years ago, then vanished — possibly shattered in a catastrophic collision while Earth was still being assembled - Space Daily', 'description': 'A small stone from Northwest Africa has become evidence for a much larger absence. In a 2026 paper, researchers argue that the meteorite known as Northwest', 'url': 'https://spacedaily.com/t-rare-meteorite-2026-moon-sized-world-young-sun-vanished/', 'urlToImage': 'https://spacedaily.com/wp-content/uploads/2026/07/representative-meteorite-rock-pexels.jpg', 'publishedAt': '2026-07-13T00:30:27Z', 'content': 'A small stone from Northwest Africa has become evidence for a much larger absence. In a 2026 paper, researchers argue that the meteorite known as Northwest Africa 12774 may preserve material from a v… [+6899 chars]'}, {'source': {'id': None, 'name': 'NPR'}, 'author': 'Chandelis Duster', 'title': 'Want to own a real T. rex? It could cost you $30 million - NPR', 'description': 'The <em>Tyrannosaurus rex</em> fossil known as "Gus" will go up for auction on Tuesday. It\'s not the first time dinosaur bones have been sold to the highest bidder.', 'url': 'https://www.npr.org/2026/07/12/nx-s1-5890988/t-rex-gus-dinosaur-auction-sothebys-millions', 'urlToImage': 'https://npr.brightspotcdn.com/dims3/default/strip/false/crop/8192x4608+0+201/resize/1400/quality/85/format/jpeg/?url=http%3A%2F%2Fnpr-brightspot.s3.amazonaws.com%2F98%2F93%2Fe7ff880f49cea11246eb142fe35e%2Fgettyimages-2283666884.jpg', 'publishedAt': '2026-07-13T00:14:03Z', 'content': 'If you ever wanted to own an actual T. rex and not just a toy, you now have a chance. But it\'s going to cost you some bones. Millions of them.\r\nThe Tyrannosaurus rex fossil known as "Gus" will go up … [+2522 chars]'}, {'source': {'id': None, 'name': 'Futurism'}, 'author': 'Joe Wilkins', 'title': 'Chinese Spacecraft Approaches Mysterious Object Near Earth - Yahoo News New Zealand', 'description': 'It\'s the "smallest object that humans have visited with a spacecraft."', 'url': 'https://futurism.com/space/china-spacecraft-tianwen-2-asteroid-kamooalewa', 'urlToImage': 'https://s.yimg.com/lo/mysterio/api/7cf2bf37fd2b7216b5ed1c4662aa60d1a8dad868fdb2a12e26e0bfc3379d830c/lightyear_networkapi/resizefill_w1200;quality_80;format_webp/https:%2F%2Fmedia.zenfs.com%2Fen%2Ffuturism_981%2F9e0b320fcbe9cd17eafaa97fed7e90db', 'publishedAt': '2026-07-13T00:03:00Z', 'content': "The Chinese space age is upon us.\r\nBeyond banner projects like the nation's very own orbital space station and successful developments like reusable rocket boosters, the People's Republic is pioneeri… [+2657 chars]"}, {'source': {'id': None, 'name': 'Space Daily'}, 'author': None, 'title': 'Scientists examining samples returned from asteroid Bennu found ribose and glucose inside — and with phosphate and every RNA nucleobase already detected in the same asteroid material, every chemical component needed to build RNA was present in th - Space Daily', 'description': 'The Bennu sample is becoming less like a single asteroid story and more like a chemistry inventory from the early solar system. The latest result is simple to', 'url': 'https://spacedaily.com/t-scientists-examining-samples-returned-from-asteroid-bennu-found-ribose-and-glucose-inside/', 'urlToImage': 'https://spacedaily.com/wp-content/uploads/2026/07/newimagesize-2026-07-12T151824.450.png', 'publishedAt': '2026-07-12T22:30:24Z', 'content': 'The Bennu sample is becoming less like a single asteroid story and more like a chemistry inventory from the early solar system. The latest result is simple to state, but easy to overread: scientists … [+7014 chars]'}, {'source': {'id': None, 'name': 'Archaeologymag.com'}, 'author': 'Dario Radley', 'title': "6,000-year-old infant from ancient Mesopotamia shows one of the world's oldest signs of child abuse - Archaeology News Online Magazine", 'description': 'A 6,000-year-old infant from Tell Brak shows the earliest known evidence of child abuse in the Middle East, researchers report.', 'url': 'https://archaeologymag.com/2026/07/infant-mesopotamia-oldest-signs-of-child-abuse/', 'urlToImage': 'https://archaeologymag.com/wp-content/uploads/infant-oldest-signs-of-child-abuse-1.jpg', 'publishedAt': '2026-07-12T19:23:30Z', 'content': 'A 6,000-year-old infant buried in ancient Syria has given researchers what looks like the oldest known case of child abuse in the Middle East. The child’s bones show repeated injuries which fit physi… [+2972 chars]'}, {'source': {'id': None, 'name': 'Space Daily'}, 'author': None, 'title': 'Earth’s inner core is not rock but a sphere of solid iron-rich metal, smaller than the Moon yet probably more massive. As the planet gradually loses heat, liquid metal freezes onto its surface, expanding it by roughly a millimetre each year. - Space Daily', 'description': 'The centre of Earth is easy to imagine wrongly. It is not a cavern, not a furnace of molten rock, and not a smaller version of the mantle pressed into a ball.', 'url': 'https://spacedaily.com/t-earths-inner-core-is-not-rock-but-a-sphere-of-solid-iron-rich-metal/', 'urlToImage': 'https://spacedaily.com/wp-content/uploads/2026/07/representative-molten-metal-pexels.jpg', 'publishedAt': '2026-07-12T18:30:13Z', 'content': 'The centre of Earth is easy to imagine wrongly. It is not a cavern, not a furnace of molten rock, and not a smaller version of the mantle pressed into a ball. The inner core is a metal object, inferr… [+7895 chars]'}]}
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Lesson\NewsA\cli.py", line 348, in <module>
+    cli.run_cli()
+    ~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 173, in run_cli
+    func()
+    ~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 218, in run_top_news
+    self.navigate_news_pages()
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 49, in navigate_news_pages
+    logging.warning(e.log_message)
+                    ^^^^^^^^^^^^^
+AttributeError: 'NoNewsError' object has no attribute 'log_message'
+2026-07-14 13:04:39 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 13:04:39 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 13:04:39 [INFO] START scenario [2]: Top news by category
+2026-07-14 13:04:43 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'general', 'pagesize': 5, 'country': 'us'}
+2026-07-14 13:04:43 [INFO] Query count saved (total=9, date=2026-07-14)
+2026-07-14 13:04:43 [CRITICAL] Uncaught exception occurred
+Traceback (most recent call last):
+  File "C:\Lesson\NewsA\cli.py", line 32, in navigate_news_pages
+    news = self.service.get_news(navigation_command)
+  File "C:\Lesson\NewsA\backend\service.py", line 206, in get_news
+    return self.get_news_from_api()
+           ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\backend\service.py", line 214, in get_news_from_api
+    pack_news = self.load_news()
+  File "C:\Lesson\NewsA\backend\service.py", line 245, in load_news
+    response_data = self.validate_response(response_data)
+  File "C:\Lesson\NewsA\backend\service.py", line 263, in validate_response
+    raise error.TotalResultsError()
+cli.error.TotalResultsError: We couldn’t find any news for your query.(totalResults = 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Lesson\NewsA\cli.py", line 348, in <module>
+    cli.run_cli()
+    ~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 173, in run_cli
+    func()
+    ~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 218, in run_top_news
+    self.navigate_news_pages()
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 49, in navigate_news_pages
+    logging.warning(e.log_message)
+                    ^^^^^^^^^^^^^
+AttributeError: 'TotalResultsError' object has no attribute 'log_message'
+2026-07-14 13:05:35 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 13:05:35 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 13:05:36 [INFO] START scenario [2]: Top news by category
+2026-07-14 13:05:40 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'science', 'pagesize': 6, 'country': 'us'}
+2026-07-14 13:05:40 [INFO] Query count saved (total=10, date=2026-07-14)
+2026-07-14 13:05:40 [INFO] END scenario [2]: Top news by category
+2026-07-14 13:11:42 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 13:11:42 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 13:11:42 [INFO] START scenario [2]: Top news by category
+2026-07-14 13:11:46 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'general', 'pagesize': 5, 'country': 'us'}
+2026-07-14 13:11:46 [INFO] Query count saved (total=11, date=2026-07-14)
+2026-07-14 13:11:46 [INFO] Finished request: got 6 news (needed 5, requested 8)
+2026-07-14 13:11:46 [INFO] Query statistics: Total queries = 11; MyMemory chars used = 0; Date = 2026-07-14;
+2026-07-14 13:11:52 [INFO] END scenario [2]: Top news by category
+2026-07-14 13:12:11 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 13:12:11 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 13:12:11 [INFO] START scenario [2]: Top news by category
+2026-07-14 13:12:14 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'health', 'pagesize': 5, 'country': 'us'}
+2026-07-14 13:12:14 [INFO] Query count saved (total=12, date=2026-07-14)
+2026-07-14 13:12:15 [CRITICAL] Uncaught exception occurred
+Traceback (most recent call last):
+  File "C:\Lesson\NewsA\cli.py", line 32, in navigate_news_pages
+    news = self.service.get_news(navigation_command)
+  File "C:\Lesson\NewsA\backend\service.py", line 206, in get_news
+    return self.get_news_from_api()
+           ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\backend\service.py", line 214, in get_news_from_api
+    pack_news = self.load_news()
+  File "C:\Lesson\NewsA\backend\service.py", line 245, in load_news
+    response_data = self.validate_response(response_data)
+  File "C:\Lesson\NewsA\backend\service.py", line 263, in validate_response
+    raise error.TotalResultsError(news.get("totalResults", 0))
+cli.error.TotalResultsError: We couldn’t find any news for your query.(totalResults = 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Lesson\NewsA\cli.py", line 346, in <module>
+    cli.run_cli()
+    ~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 171, in run_cli
+    func()
+    ~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 216, in run_top_news
+    self.navigate_news_pages()
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 47, in navigate_news_pages
+    logging.warning("e. Response: %s", self.response)
+                                       ^^^^^^^^^^^^^
+AttributeError: 'CliApp' object has no attribute 'response'
+2026-07-14 13:13:09 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 13:13:09 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 13:13:09 [INFO] START scenario [2]: Top news by category
+2026-07-14 13:13:12 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'health', 'pagesize': 4, 'country': 'us'}
+2026-07-14 13:13:12 [INFO] Query count saved (total=13, date=2026-07-14)
+2026-07-14 13:13:13 [WARNING] e. Response: 69
+2026-07-14 13:13:13 [INFO] END scenario [2]: Top news by category
+2026-07-14 13:17:48 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 13:17:48 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 13:17:48 [INFO] START scenario [2]: Top news by category
+2026-07-14 13:17:51 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'general', 'pagesize': 4, 'country': 'us'}
+2026-07-14 13:17:51 [INFO] Query count saved (total=14, date=2026-07-14)
+2026-07-14 13:17:51 [WARNING] NewsAPI error: status=ok code=None message=None
+2026-07-14 13:17:51 [CRITICAL] Uncaught exception occurred
+Traceback (most recent call last):
+  File "C:\Lesson\NewsA\cli.py", line 32, in navigate_news_pages
+    news = self.service.get_news(navigation_command)
+  File "C:\Lesson\NewsA\backend\service.py", line 206, in get_news
+    return self.get_news_from_api()
+           ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\backend\service.py", line 214, in get_news_from_api
+    pack_news = self.load_news()
+  File "C:\Lesson\NewsA\backend\service.py", line 245, in load_news
+    response_data = self.validate_response(response_data)
+  File "C:\Lesson\NewsA\backend\service.py", line 260, in validate_response
+    raise error.StatusResponseError(news)
+cli.error.StatusResponseError: {'status': 'ok', 'totalResults': 35, 'articles': [{'source': {'id': None, 'name': 'CNBC'}, 'author': 'Arjun Kharpal', 'title': "Europe's Anduril rival Helsing raises $1.8 billion at $18 billion valuation - CNBC", 'description': 'Helsing said "investor demand significantly exceeded the available allocation" for its $1.8 billion funding round.', 'url': 'https://www.cnbc.com/2026/07/13/helsing-fund-raise-defense-18-billion.html', 'urlToImage': 'https://image.cnbcfm.com/api/v1/image/108333875-1783928426062-gettyimages-2280572139-20090101260612-99-715643.jpeg?v=1783928472&w=1920&h=1080', 'publishedAt': '2026-07-13T07:51:13Z', 'content': 'European defense startup Helsing said Monday it has raised $1.8 billion in a funding round that values the German firm at $18 billion.\r\nNew and existing investors participated in the funding, includi… [+1440 chars]'}, {'source': {'id': 'associated-press', 'name': 'Associated Press'}, 'author': 'Anton L. Delgado, Jintamas Saksornchai', 'title': 'Fire breaks out at a pub in Bangkok, killing at least 27 people - AP News', 'description': 'A huge fire that engulfed a beer hall in Bangkok overnight has killed at least 27 people and injured dozens more. Firefighters brought the blaze under control early Monday. Rescuers said the fire was reported around midnight Sunday. Footage shared online by f…', 'url': 'https://apnews.com/article/thailand-bangkok-fire-pub-0869e3d356d4be11c5633f9ceb3dc329', 'urlToImage': 'https://dims.apnews.com/dims4/default/60d10e0/2147483647/strip/true/crop/3000x1999+0+1/resize/980x653!/quality/90/?url=https%3A%2F%2Fassets.apnews.com%2F14%2Ffb%2F564fbef45ef1484473a9b3fe96ef%2F833a5fd6db7e436d9fad0af3644ed15a', 'publishedAt': '2026-07-13T07:43:00Z', 'content': 'BANGKOK (AP) A huge fire tore through a beer hall in Bangkok overnight into Monday, killing at least 27 people and injuring dozens before firefighters brought the blaze under control.\r\nFootage shared… [+3584 chars]'}, {'source': {'id': 'bloomberg', 'name': 'Bloomberg'}, 'author': 'Andre Janse Van Vuuren, Macarena Munoz Montijano', 'title': 'Oil Climbs, US Futures Dip on Fresh Iran Strikes: Markets Wrap - Bloomberg.com', 'description': 'Stocks fell and bond yields climbed after a weekend of attacks and counterstrikes in the Middle East sent oil prices higher.', 'url': 'https://www.bloomberg.com/news/articles/2026-07-12/oil-climbs-us-futures-dip-on-fresh-iran-strikes-markets-wrap', 'urlToImage': 'https://assets.bwbx.io/images/users/iqjWHBFdfxIU/iu7zxe4hdEac/v0/1200x800.jpg', 'publishedAt': '2026-07-13T07:32:15Z', 'content': 'Stocks fell and bond yields climbed after a weekend of attacks and counterstrikes in the Middle East sent oil prices higher.\r\nTechnology stocks bore the brunt of the selling, with SK Hynix Inc. plung… [+241 chars]'}, {'source': {'id': 'the-washington-post', 'name': 'The Washington Post'}, 'author': 'Alexei Koseff', 'title': 'What happens next with Lindsey Graham’s Senate seat - The Washington Post', 'description': "South Carolina's Republican governor is tasked with naming a replacement to serve out the rest of Graham's term, and a special primary is set for August.", 'url': 'https://www.washingtonpost.com/politics/2026/07/12/south-carolina-gop-governor-name-graham-initial-replacement/', 'urlToImage': 'https://www.washingtonpost.com/wp-apps/imrs.php?src=https://arc-anglerfish-washpost-prod-washpost.s3.amazonaws.com/public/XS345TGKDBFOVZCUJHGRFIFHX4_size-normalized.jpg&w=1440', 'publishedAt': '2026-07-13T05:54:06Z', 'content': 'Lindsey Graham, the longtime Republican senator from South Carolina, died suddenly Saturday night, creating an unexpected vacancy in the midst of his campaign for a fifth term.\r\nHis death further com… [+350 chars]'}, {'source': {'id': None, 'name': 'NPR'}, 'author': 'The Associated Press', 'title': 'McConnell says a fall led to his hospitalization, breaking weeks of silence - NPR', 'description': "Sen. Mitch McConnell on Sunday revealed that a fall led to his hospitalization, breaking the silence about his condition after weeks of mounting speculation about the Kentucky Republican's health.", 'url': 'https://www.npr.org/2026/07/13/nx-s1-5891492/mcconnell-fall-hospitalization', 'urlToImage': 'https://npr.brightspotcdn.com/dims3/default/strip/false/crop/5327x2996+0+277/resize/1400/quality/85/format/jpeg/?url=http%3A%2F%2Fnpr-brightspot.s3.amazonaws.com%2F17%2F26%2F8204ec8546e3b02c502eadcd3d0a%2Fap26190531439762.jpg', 'publishedAt': '2026-07-13T05:49:09Z', 'content': 'WASHINGTON Sen. Mitch McConnell on Sunday revealed for the first time that a fall led to his hospitalization, breaking the silence about his condition after weeks of mounting speculation about the Ke… [+3708 chars]'}]}
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Lesson\NewsA\cli.py", line 346, in <module>
+    cli.run_cli()
+    ~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 171, in run_cli
+    func()
+    ~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 216, in run_top_news
+    self.navigate_news_pages()
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 47, in navigate_news_pages
+    logging.warning("e. Response: %s", e.response)
+                                       ^^^^^^^^^^
+AttributeError: 'StatusResponseError' object has no attribute 'response'
+2026-07-14 13:20:57 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 13:20:57 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 13:20:58 [INFO] START scenario [2]: Top news by category
+2026-07-14 13:21:01 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'health', 'pagesize': 5, 'country': 'us'}
+2026-07-14 13:21:01 [INFO] Query count saved (total=15, date=2026-07-14)
+2026-07-14 13:21:02 [WARNING] NewsAPI error: status=ok code=None message=None
+2026-07-14 13:21:02 [INFO] END scenario [2]: Top news by category
+2026-07-14 13:24:14 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 13:24:14 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 13:24:15 [INFO] START scenario [2]: Top news by category
+2026-07-14 13:24:18 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'science', 'pagesize': 5, 'country': 'us'}
+2026-07-14 13:24:18 [INFO] Query count saved (total=16, date=2026-07-14)
+2026-07-14 13:24:18 [INFO] Finished request: got 8 news (needed 5, requested 8)
+2026-07-14 13:24:18 [INFO] Query statistics: Total queries = 16; MyMemory chars used = 0; Date = 2026-07-14;
+2026-07-14 13:24:30 [INFO] END scenario [2]: Top news by category
+2026-07-14 13:24:47 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 13:24:47 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 13:24:55 [INFO] START scenario [2]: Top news by category
+2026-07-14 13:24:59 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'general', 'pagesize': 5, 'country': 'us'}
+2026-07-14 13:24:59 [INFO] Query count saved (total=17, date=2026-07-14)
+2026-07-14 13:24:59 [WARNING] NewsAPI error: status=ok code=None message=None
+2026-07-14 13:24:59 [INFO] END scenario [2]: Top news by category
+2026-07-14 14:00:09 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 14:00:09 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 14:00:10 [INFO] START scenario [1]: Random news
+2026-07-14 14:00:10 [INFO] Selected random categories.
+2026-07-14 14:00:10 [INFO] Query count saved (total=18, date=2026-07-14)
+2026-07-14 14:00:10 [INFO] Completed request 1 to NewsAPI.
+2026-07-14 14:00:10 [INFO] Query count saved (total=19, date=2026-07-14)
+2026-07-14 14:00:10 [INFO] Completed request 2 to NewsAPI.
+2026-07-14 14:00:11 [INFO] Query count saved (total=20, date=2026-07-14)
+2026-07-14 14:00:11 [INFO] Completed request 3 to NewsAPI.
+2026-07-14 14:00:11 [INFO] Completed fetch_random_news method.
+2026-07-14 14:00:11 [INFO] Normalized and displayed 3 articles.
+2026-07-14 14:00:11 [INFO] END scenario [1]: Random news
+2026-07-14 14:00:18 [INFO] START scenario [2]: Top news by category
+2026-07-14 14:00:24 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'technology', 'pagesize': 8, 'country': 'us'}
+2026-07-14 14:00:24 [INFO] Query count saved (total=21, date=2026-07-14)
+2026-07-14 14:00:25 [INFO] Finished request: got 11 news (needed 8, requested 11)
+2026-07-14 14:00:25 [INFO] Query statistics: Total queries = 21; MyMemory chars used = 0; Date = 2026-07-14;
+2026-07-14 14:00:30 [INFO] User chose 'next' option. Current page 2.
+2026-07-14 14:00:30 [INFO] Query count saved (total=22, date=2026-07-14)
+2026-07-14 14:00:31 [INFO] Finished request: got 10 news (needed 8, requested 11)
+2026-07-14 14:00:31 [INFO] Query statistics: Total queries = 22; MyMemory chars used = 0; Date = 2026-07-14;
+2026-07-14 14:00:32 [INFO] User chose 'prev' option. Current page 1.
+2026-07-14 14:00:32 [INFO] Query statistics: Total queries = 22; MyMemory chars used = 0; Date = 2026-07-14;
+2026-07-14 14:00:36 [CRITICAL] Uncaught exception occurred
+Traceback (most recent call last):
+  File "C:\Lesson\NewsA\storage\database.py", line 68, in save_news_to_db
+    news_summary["added_news"] += 1
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^
+KeyError: 'added_news'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Lesson\NewsA\cli.py", line 339, in <module>
+    cli.run_cli()
+    ~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 164, in run_cli
+    func()
+    ~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 209, in run_top_news
+    self.navigate_news_pages()
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 50, in navigate_news_pages
+    self._handle_save_news()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 55, in _handle_save_news
+    news_summary = self.service.save_news_to_db()
+  File "C:\Lesson\NewsA\backend\service.py", line 394, in save_news_to_db
+    return self.db.save_news_to_db(
+           ~~~~~~~~~~~~~~~~~~~~~~~^
+        self.buffer.news
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Lesson\NewsA\storage\database.py", line 70, in save_news_to_db
+    news_summary["skipped_news"] += 1
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+KeyError: 'skipped_news'
+2026-07-14 14:02:09 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 14:02:09 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 14:02:10 [INFO] START scenario [2]: Top news by category
+2026-07-14 14:02:14 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'sports', 'pagesize': 5, 'country': 'us'}
+2026-07-14 14:02:14 [INFO] Query count saved (total=23, date=2026-07-14)
+2026-07-14 14:02:15 [INFO] Finished request: got 8 news (needed 5, requested 8)
+2026-07-14 14:02:15 [INFO] Query statistics: Total queries = 23; MyMemory chars used = 0; Date = 2026-07-14;
+2026-07-14 14:02:18 [INFO] END scenario [2]: Top news by category
+2026-07-14 14:02:25 [INFO] START scenario [3]: Top news by keyword
+2026-07-14 14:02:31 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'q': 'trump', 'category': 'general', 'pagesize': 6, 'country': 'us'}
+2026-07-14 14:02:31 [INFO] Query count saved (total=24, date=2026-07-14)
+2026-07-14 14:02:32 [INFO] Finished request: got 1 news (needed 6, requested 9)
+2026-07-14 14:02:32 [INFO] Query statistics: Total queries = 24; MyMemory chars used = 0; Date = 2026-07-14;
+2026-07-14 14:02:43 [INFO] END scenario [3]: Top news by keyword
+2026-07-14 14:02:54 [INFO] START scenario [4]: All news by keyword
+2026-07-14 14:03:02 [INFO] Query created successfully with options: {'endpoint': 'everything', 'q': 'trump', 'language': 'en', 'pagesize': 6, 'sortby': 'not', 'date_range_selection': 'not'}
+2026-07-14 14:03:02 [INFO] Query count saved (total=25, date=2026-07-14)
+2026-07-14 14:03:02 [INFO] Finished request: got 8 news (needed 6, requested 9)
+2026-07-14 14:03:02 [INFO] Query statistics: Total queries = 25; MyMemory chars used = 0; Date = 2026-07-14;
+2026-07-14 14:03:06 [INFO] END scenario [4]: All news by keyword
+2026-07-14 14:03:10 [INFO] START scenario [5]: Saved news
+2026-07-14 14:03:10 [INFO] Retrieved 172 saved news from database.
+2026-07-14 14:03:14 [INFO] News is save in file
+2026-07-14 14:03:14 [INFO] ('Exported %s news, in CSV file', 172)
+2026-07-14 14:03:14 [INFO] END scenario [5]: Saved news
+2026-07-14 14:03:16 [INFO] START scenario [5]: Saved news
+2026-07-14 14:03:16 [INFO] Retrieved 172 saved news from database.
+2026-07-14 14:03:18 [INFO] ('Exported %s saved news to CSV file.', 172)
+2026-07-14 14:03:18 [INFO] END scenario [5]: Saved news
+2026-07-14 14:03:20 [INFO] START scenario [5]: Saved news
+2026-07-14 14:03:20 [INFO] Retrieved 172 saved news from database.
+2026-07-14 14:03:22 [WARNING] Error deleting saved news: cannot VACUUM from within a transaction
+2026-07-14 14:03:22 [INFO] ('Deleted %s saved news from database.', 172)
+2026-07-14 14:03:22 [INFO] END scenario [5]: Saved news
+2026-07-14 14:03:24 [INFO] START scenario [5]: Saved news
+2026-07-14 14:03:24 [INFO] No saved news found.
+2026-07-14 14:03:24 [INFO] END scenario [5]: Saved news
+2026-07-14 14:03:30 [INFO] START scenario [6]: Translated top news
+2026-07-14 14:03:39 [INFO] Successfully created query with options: {'endpoint': 'everything', 'q': 'trump', 'translate': 2, 'language': 'en', 'sortby': 'not', 'date_range_selection': 'not'}
+2026-07-14 14:03:39 [INFO] Query count saved (total=26, date=2026-07-14)
+2026-07-14 14:03:40 [INFO] Finished request: got 5 news (needed 3, requested 6)
+2026-07-14 14:03:43 [INFO] Translated 5 values for key 'title'.
+2026-07-14 14:03:47 [INFO] Translated 5 values for key 'description'.
+2026-07-14 14:03:47 [INFO] Chars count saved (total=1481, date=2026-07-14)
+2026-07-14 14:03:47 [INFO] Query statistics: Total queries = 26; MyMemory chars used = 1481; Date = 2026-07-14;
+2026-07-14 14:04:15 [INFO] END scenario [6]: Translated top news
+2026-07-14 14:06:26 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 14:06:26 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 14:11:22 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 14:11:22 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 14:11:32 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 14:11:32 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 14:12:23 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 14:12:23 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 14:12:31 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 14:12:31 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 14:12:55 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 14:12:55 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 15:21:55 [INFO] START scenario [6]: Translated top news
+2026-07-14 15:22:00 [CRITICAL] Uncaught exception occurred
+Traceback (most recent call last):
+  File "C:\Lesson\NewsA\cli.py", line 339, in <module>
+    return
+  File "C:\Lesson\NewsA\cli.py", line 164, in run_cli
+    if scenario:
+        ^^^^^^
+  File "C:\Lesson\NewsA\cli.py", line 301, in run_translated_top_news
+    try:
+    
+  File "C:\Lesson\NewsA\cli\interface.py", line 50, in ask_keyword
+    keyword = self.ask_and_validate(
+        "Enter what you search:",
+        self.parser.clean_query
+        )
+  File "C:\Lesson\NewsA\cli\interface.py", line 25, in ask_and_validate
+    user_input = input(prompt_text).strip()
+                 ~~~~~^^^^^^^^^^^^^
+KeyboardInterrupt
+2026-07-14 15:24:07 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 15:24:07 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 16:09:46 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 16:09:46 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 16:09:49 [INFO] START scenario [2]: Top news by category
+2026-07-14 16:10:02 [CRITICAL] Uncaught exception occurred
+Traceback (most recent call last):
+  File "C:\Lesson\NewsA\cli.py", line 341, in <module>
+    cli.run_cli()
+    ~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 166, in run_cli
+    func()
+    ~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 197, in run_top_news
+    category = self.interface.ask_category()
+  File "C:\Lesson\NewsA\cli\interface.py", line 40, in ask_category
+    category = self.ask_and_validate(
+        "Enter a chosen category number: ",
+        self.parser.category
+        )
+  File "C:\Lesson\NewsA\cli\interface.py", line 25, in ask_and_validate
+    user_input = input(prompt_text).strip()
+                 ~~~~~^^^^^^^^^^^^^
+KeyboardInterrupt
+2026-07-14 16:10:04 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 16:10:04 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 16:10:04 [INFO] START scenario [2]: Top news by category
+2026-07-14 16:10:29 [CRITICAL] Uncaught exception occurred
+Traceback (most recent call last):
+  File "C:\Lesson\NewsA\cli.py", line 341, in <module>
+    cli.run_cli()
+    ~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 166, in run_cli
+    func()
+    ~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 197, in run_top_news
+    category = self.interface.ask_category()
+  File "C:\Lesson\NewsA\cli\interface.py", line 40, in ask_category
+    category = self.ask_and_validate(
+        "Enter a chosen category number: ",
+        self.parser.category
+        )
+  File "C:\Lesson\NewsA\cli\interface.py", line 25, in ask_and_validate
+    user_input = input(prompt_text).strip()
+                 ~~~~~^^^^^^^^^^^^^
+KeyboardInterrupt
+2026-07-14 16:10:31 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 16:10:31 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 16:10:33 [INFO] START scenario [2]: Top news by category
+2026-07-14 16:11:02 [CRITICAL] Uncaught exception occurred
+Traceback (most recent call last):
+  File "C:\Lesson\NewsA\cli.py", line 341, in <module>
+    cli.run_cli()
+    ~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 166, in run_cli
+    func()
+    ~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 199, in run_top_news
+    country = self.interface.ask_country()
+  File "C:\Lesson\NewsA\cli\interface.py", line 80, in ask_country
+    country = self.ask_and_validate(
+        "Enter a chosen country number: ",
+        self.parser.country
+        )
+  File "C:\Lesson\NewsA\cli\interface.py", line 25, in ask_and_validate
+    user_input = input(prompt_text).strip()
+                 ~~~~~^^^^^^^^^^^^^
+KeyboardInterrupt
+2026-07-14 16:11:06 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 16:11:06 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 16:11:07 [INFO] START scenario [2]: Top news by category
+2026-07-14 16:11:18 [CRITICAL] Uncaught exception occurred
+Traceback (most recent call last):
+  File "C:\Lesson\NewsA\cli.py", line 341, in <module>
+    cli.run_cli()
+    ~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 166, in run_cli
+    func()
+    ~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 199, in run_top_news
+    country = self.interface.ask_country()
+  File "C:\Lesson\NewsA\cli\interface.py", line 80, in ask_country
+    country = self.ask_and_validate(
+        "Enter a chosen country number: ",
+        self.parser.country
+        )
+  File "C:\Lesson\NewsA\cli\interface.py", line 25, in ask_and_validate
+    user_input = input(prompt_text).strip()
+                 ~~~~~^^^^^^^^^^^^^
+KeyboardInterrupt
+2026-07-14 16:11:19 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 16:11:19 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 16:11:20 [INFO] START scenario [2]: Top news by category
+2026-07-14 16:11:26 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'general', 'pagesize': 4, 'country': 'us'}
+2026-07-14 16:11:26 [INFO] Query count saved (total=27, date=2026-07-14)
+2026-07-14 16:11:26 [INFO] Finished request: got 6 news (needed 4, requested 7)
+2026-07-14 16:11:26 [INFO] Query statistics: Total queries = 27; MyMemory chars used = 1481; Date = 2026-07-14;
+2026-07-14 16:14:05 [INFO] END scenario [2]: Top news by category
+2026-07-14 16:15:33 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 16:15:33 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 16:15:34 [INFO] START scenario [2]: Top news by category
+2026-07-14 16:15:38 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'general', 'pagesize': 5, 'country': 'us'}
+2026-07-14 16:15:38 [INFO] Query count saved (total=28, date=2026-07-14)
+2026-07-14 16:15:39 [INFO] Finished request: got 7 news (needed 5, requested 8)
+2026-07-14 16:15:39 [INFO] Query statistics: Total queries = 28; MyMemory chars used = 1481; Date = 2026-07-14;
+2026-07-14 16:15:41 [INFO] User chose 'n' option. Current page 2.
+2026-07-14 16:15:41 [INFO] Query count saved (total=29, date=2026-07-14)
+2026-07-14 16:15:42 [INFO] Finished request: got 8 news (needed 5, requested 8)
+2026-07-14 16:15:42 [INFO] Query statistics: Total queries = 29; MyMemory chars used = 1481; Date = 2026-07-14;
+2026-07-14 16:15:45 [INFO] User chose 'p' option. Current page 1.
+2026-07-14 16:15:45 [INFO] Query statistics: Total queries = 29; MyMemory chars used = 1481; Date = 2026-07-14;
+2026-07-14 16:15:49 [INFO] User chose 'n' option. Current page 2.
+2026-07-14 16:15:49 [INFO] Query statistics: Total queries = 29; MyMemory chars used = 1481; Date = 2026-07-14;
+2026-07-14 16:15:51 [INFO] END scenario [2]: Top news by category
+2026-07-14 16:16:13 [INFO] START scenario [2]: Top news by category
+2026-07-14 16:16:15 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'category': 'health', 'pagesize': 5, 'country': 'us'}
+2026-07-14 16:16:15 [INFO] Query count saved (total=30, date=2026-07-14)
+2026-07-14 16:16:15 [INFO] Finished request: got 7 news (needed 5, requested 8)
+2026-07-14 16:16:15 [INFO] Query statistics: Total queries = 30; MyMemory chars used = 1481; Date = 2026-07-14;
+2026-07-14 16:16:17 [INFO] END scenario [2]: Top news by category
+2026-07-14 16:16:24 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 16:16:24 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 16:16:28 [INFO] START scenario [3]: Top news by keyword
+2026-07-14 16:16:33 [CRITICAL] Uncaught exception occurred
+Traceback (most recent call last):
+  File "C:\Lesson\NewsA\cli.py", line 341, in <module>
+    cli.run_cli()
+    ~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 166, in run_cli
+    func()
+    ~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 224, in run_keyword_top_news
+    country = self.interface.ask_country()
+  File "C:\Lesson\NewsA\cli\interface.py", line 80, in ask_country
+    country = self.ask_and_validate(
+        "Enter a chosen country number: ",
+        self.parser.country
+        )
+  File "C:\Lesson\NewsA\cli\interface.py", line 25, in ask_and_validate
+    user_input = input(prompt_text).strip()
+                 ~~~~~^^^^^^^^^^^^^
+KeyboardInterrupt
+2026-07-14 16:16:35 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 16:16:35 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 16:16:36 [INFO] START scenario [3]: Top news by keyword
+2026-07-14 16:16:42 [INFO] Query created successfully with options: {'endpoint': 'top_news', 'q': 'trump', 'category': 'general', 'pagesize': 5, 'country': 'us'}
+2026-07-14 16:16:42 [INFO] Query count saved (total=31, date=2026-07-14)
+2026-07-14 16:16:42 [INFO] Finished request: got 1 news (needed 5, requested 8)
+2026-07-14 16:16:42 [INFO] Query statistics: Total queries = 31; MyMemory chars used = 1481; Date = 2026-07-14;
+2026-07-14 16:16:49 [INFO] END scenario [3]: Top news by keyword
+2026-07-14 16:17:02 [INFO] START scenario [4]: All news by keyword
+2026-07-14 16:18:33 [INFO] Query created successfully with options: {'endpoint': 'everything', 'q': 'trump', 'language': 'en', 'pagesize': 5, 'sortby': 'not', 'date_range_selection': 'not'}
+2026-07-14 16:18:33 [INFO] Query count saved (total=32, date=2026-07-14)
+2026-07-14 16:18:34 [INFO] Finished request: got 7 news (needed 5, requested 8)
+2026-07-14 16:18:34 [INFO] Query statistics: Total queries = 32; MyMemory chars used = 1481; Date = 2026-07-14;
+2026-07-14 16:18:39 [INFO] END scenario [4]: All news by keyword
+2026-07-14 16:18:41 [INFO] START scenario [5]: Translated top news
+2026-07-14 16:18:48 [CRITICAL] Uncaught exception occurred
+Traceback (most recent call last):
+  File "C:\Lesson\NewsA\cli.py", line 341, in <module>
+    cli.run_cli()
+    ~~~~~~~~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 166, in run_cli
+    func()
+    ~~~~^^
+  File "C:\Lesson\NewsA\cli.py", line 303, in run_translated_top_news
+    keyword = self.interface.ask_keyword()
+  File "C:\Lesson\NewsA\cli\interface.py", line 50, in ask_keyword
+    keyword = self.ask_and_validate(
+        "Enter what you search:",
+        self.parser.clean_query
+        )
+  File "C:\Lesson\NewsA\cli\interface.py", line 25, in ask_and_validate
+    user_input = input(prompt_text).strip()
+                 ~~~~~^^^^^^^^^^^^^
+KeyboardInterrupt
+2026-07-14 16:18:51 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 16:18:51 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 16:18:54 [INFO] START scenario [6]: Saved news
+2026-07-14 16:18:54 [INFO] Retrieved 187 saved news from database.
+2026-07-14 18:59:38 [INFO] END scenario [6]: Saved news
+2026-07-14 18:59:44 [INFO] Table 'saved_news' ensured in database.
+2026-07-14 18:59:44 [INFO] Connected to database: C:\Lesson\NewsA\storage\news.db
+2026-07-14 18:59:46 [INFO] START scenario [1]: Random news
+2026-07-14 18:59:46 [INFO] Selected random categories.
+2026-07-14 18:59:46 [INFO] Query count saved (total=33, date=2026-07-14)
+2026-07-14 18:59:46 [INFO] Completed request 1 to NewsAPI.
+2026-07-14 18:59:47 [INFO] Query count saved (total=34, date=2026-07-14)
+2026-07-14 18:59:47 [INFO] Completed request 2 to NewsAPI.
+2026-07-14 18:59:47 [INFO] Query count saved (total=35, date=2026-07-14)
+2026-07-14 18:59:47 [INFO] Completed request 3 to NewsAPI.
+2026-07-14 18:59:47 [INFO] Completed fetch_random_news method.
+2026-07-14 18:59:47 [INFO] Normalized and displayed 3 articles.
+2026-07-14 18:59:47 [INFO] END scenario [1]: Random news

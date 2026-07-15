@@ -1,14 +1,14 @@
 import math
 import re
-import csv
 import random
 import logging
 from typing import Any, Literal, Optional
 from datetime import datetime, timedelta
-from dataclasses import asdict
 
 import config
 from models import NewsArticle
+from models import DailyStats
+from models import QueryParams
 from storage.database import NewsStorage
 from cli import error
 from storage.file_storage import FileStorage
@@ -45,16 +45,19 @@ class NewsService:
 
         # user parameters
         self.user_pagesize = 0
-        self.params = {}
+        self.query_params = {}
         self.endpoint_url = None
         self.translate_mode = False
+        self.language = "en"
 
         # News statistics
         self.total_results = 0
         self.total_news_in_buffer = 0
         
     def reset_query_state(self) -> None:
-        """Reset pagination, user parameters, and statistics to initial state."""
+        """
+        Reset pagination, user parameters, and statistics to initial state.
+        """
         self._init_state()
 
     def check_usage_limits(self, translator: bool = False) -> None:
@@ -99,29 +102,31 @@ class NewsService:
         return selected_categories
     
     def create_query(self, **kwargs: Any) -> None:
-        """Form dict params, clear buffer and create query"""
+        """Form dict query_params, clear buffer and create query"""
         self.reset_query_state()
-        self.form_params(**kwargs)
+        self.form_query_params(**kwargs)
         self.buffer.clear_buffer()
     
-    def form_params(self, **kwargs: Any) -> None:
+    def form_query_params(self, **kwargs: Any) -> None:
         """
         Form a dictionary of query parameters from kwargs, add API key, 
         set endpoint URL, apply options, and normalize values.
         """
-        params = {k: v for k, v in kwargs.items() if v != "not"}
-        params["apiKey"] = config.API_KEY
-        self.endpoint_url: str = config.ENDPOINTS[params["endpoint"]]
-        self.user_pagesize = params.get("pagesize", 3)
-        params = self.apply_translate_option(params.get("translate", False), params)
-        params = self.apply_date_range(
-            params.get("date_range_selection", False), params
+        query_params: QueryParams = {
+            k: v for k, v in kwargs.items() if v != "not"
+        }
+        query_params["apiKey"] = config.API_KEY
+        self.endpoint_url: str = config.ENDPOINTS[query_params["endpoint"]]
+        self.user_pagesize = query_params.get("pageSize", 3)
+        query_params = self.apply_date_range(
+            query_params.get("date_range_selection", False), query_params
         )
-        params["page"] = params.get("page", 1)
-
+        query_params["page"] = query_params.get("page", 1)
         # Margin in % for stability of results
-        params["pagesize"] = self.normalize_pagesize(params["pagesize"])
-        self.params: dict[str, Any] = params
+        query_params["pageSize"] = self.normalize_pagesize(
+            query_params["pageSize"]
+        )
+        self.query_params: QueryParams = query_params
 
     def normalize_pagesize(self, user_pagesize: int) -> int:
         calculated = math.ceil(
@@ -129,46 +134,33 @@ class NewsService:
         )
         min_required = config.MIN_REQUIRED_PAGESIZE
         return max(calculated, min_required.get(user_pagesize, 0))
-
-    def apply_translate_option(
-            self, translate_mode: bool | int, params: dict[str, Any]
-    ) -> dict[str, Any]:
-        """
-        Apply translation mode settings if translate_mode is enabled.
-        """
-        if translate_mode:
-            self.translate_mode = config.TRANSLATE_MODE[translate_mode][1]
-            self.user_pagesize = config.TRANSLATE_MODE[translate_mode][0]
-            params["pagesize"] = self.user_pagesize
-            params.pop("translate", None)
-        return params
     
     def apply_date_range(
-            self, date_range_selection: int, params: dict[str, Any]
-    )-> dict[str, Any]:
+            self, date_range_selection: int, query_params: QueryParams
+    )-> QueryParams:
         """
         Apply a date range ('from' and 'to') to query parameters based on 
         user selection.
         """
         if not date_range_selection:
-            return params
-        params["to_date"] = datetime.now().replace(microsecond=0)
+            return query_params
+        query_params["to_date"] = datetime.now().replace(microsecond=0)
         if date_range_selection == 1:
             time_range = timedelta(days=1)    
         elif date_range_selection == 2:
             time_range = timedelta(weeks=1)
         else:
             time_range = timedelta(days=30)
-        params["from_date"] = params["to_date"] - time_range
-        return params
+        query_params["from_date"] = query_params["to_date"] - time_range
+        return query_params
 
     def update_current_page(self, page_direction: str) -> bool:
         """Update the current page index based on navigation direction."""
 
-        if page_direction in ("next", "prev"):
-            if page_direction == "next":
+        if page_direction in ("n", "p"):
+            if page_direction == "n":
                  self.current_page += 1
-            elif page_direction == "prev":
+            elif page_direction == "p":
                  self.current_page -= 1
             logging.info(
                 "User chose '%s' option. "
@@ -185,13 +177,13 @@ class NewsService:
                 self.current_page * self.user_pagesize
             )
         if available_buffered_news >= 0 or (
-            self.params["page"] > self.compensated_total_pages
+            self.query_params["page"] > self.compensated_total_pages
         ):
             return True
         return False
     
     def get_news(
-            self, page_direction: Literal["next", "prev"]
+            self, page_direction: Literal["n", "p"]
     ) -> list[NewsArticle] | None:
         """
         Retrieve news for the next or previous page.
@@ -219,7 +211,9 @@ class NewsService:
             pack_news, chars_count = self.translator.translate_by_key(
                     pack_news, self.translate_mode
                 )
-            self.file_storage.save_daily_stats_count("chars_count", chars_count)
+            self.file_storage.save_daily_stats_count(
+                "chars_count", chars_count
+            )
 
         self.buffer.add_articles(pack_news)
 
@@ -240,13 +234,13 @@ class NewsService:
             self.file_storage.save_daily_stats_count("query_count", 1)
             response_data = self.api.fetch_news_by_params(
                 self.endpoint_url,
-                self.params
+                self.query_params
             )
             response_data = self.validate_response(response_data)
             self._update_response_metadata(response_data)
             news = self.normalize_articles(
                 response_data,
-                self.params.get("category")
+                self.query_params.get("category")
             )
             pack_news, current_count = self.process_news_response(
                 pack_news,
@@ -282,14 +276,14 @@ class NewsService:
         Process API response: update news dict, counters, and page statistics.
         """
         pack_news.extend(news)
-        self.params["page"] = self.params.get("page", 1) + 1
+        self.query_params["page"] = self.query_params.get("page", 1) + 1
         current_count: int = len(news)
         logging.info(
             "Finished request: got %s news "
             "(needed %s, requested %s)",
             current_count,
             self.user_pagesize,
-            self.params['pagesize']
+            self.query_params['pagesize']
 
         )
         self.update_page_stats(current_count)
@@ -310,20 +304,22 @@ class NewsService:
                 return True
         if (
             self.news_count >= self.user_pagesize
-            or self.params["page"] > self.compensated_total_pages
+            or self.query_params["page"] > self.compensated_total_pages
         ):
             # Allow preloading of the last page
-            if self.params["page"] == self.compensated_total_pages:
+            if self.query_params["page"] == self.compensated_total_pages:
                 return True
         return False
     
     def update_page_stats(self, current_count: int) -> None:
-        """Update buffered news counters and calculate total pages if not set."""
+        """
+        Update buffered news counters and calculate total pages if not set.
+        """
         self.total_news_in_buffer += current_count
         
         if self.total_results > 0 and self.total_pages == 0:
             self.compensated_total_pages = math.ceil(
-                    self.total_results / self.params["pagesize"]
+                    self.total_results / self.query_params["pageSize"]
             )
         self.total_pages = math.ceil(
             self.total_news_in_buffer / self.user_pagesize
@@ -379,7 +375,7 @@ class NewsService:
         """Return (prev_page, next_page) availability as booleans"""
         prev_page = self.current_page > 1
         next_page = self.total_results >= (
-            self.params.get("pagesize", 5) * (self.current_page) + 1
+            self.query_params.get("pageSize", 5) * (self.current_page) + 1
         )
         # Show "next" option if one more news is available
         if self.total_news_in_buffer > self.current_page * self.user_pagesize:
@@ -401,7 +397,9 @@ class NewsService:
         self.total_results = len(news)
         return news
     
-    def execute_news_action(self, choice, news):
+    def execute_news_action(
+            self, choice: int, news: list[NewsArticle]
+        ) -> None:
         """
         Execute the selected news action (delete, export to JSON or CSV).
         """
@@ -412,6 +410,22 @@ class NewsService:
         }
         return function[choice]()
     
-    def get_daily_stats(self):
+    def get_daily_stats(self) -> DailyStats:
         """Return the current daily statistics stored in file storage."""
         return self.file_storage.daily_stats
+    
+    def set_translation_options(
+            self, translate_mode: bool | int, language: str
+    ) -> None:
+        """
+        Configures translation mode and language settings.
+        """
+        if translate_mode:
+            self.translate_mode: str | list[str] = (
+                config.TRANSLATE_MODE[translate_mode][1]
+            )
+            self.user_pagesize: int = config.TRANSLATE_MODE[translate_mode][0]
+            self.query_params["pageSize"] = self.user_pagesize
+        if language:
+            self.language = language
+        return

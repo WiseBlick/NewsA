@@ -1,3 +1,4 @@
+__version__ = "1.0.0"
 import sys
 import logging
 
@@ -19,9 +20,9 @@ class CliApp:
     def __init__(self):
         self.display = InfoDisplay()
         self.service = NewsService()
-        self.interface = Interface(self.service)
+        self.interface = Interface()
         
-    def navigate_news_pages(self, language: str = "en") -> None:
+    def navigate_news_pages(self) -> None:
         """
         Interactive loop for navigating, displaying, and saving news results.
         """
@@ -41,34 +42,38 @@ class CliApp:
                 print(e)
                 return
             
-            self.display_news(news, language=language)
-            
-            navigation_command = self.interface.get_navigation_input()
-            if navigation_command == "exit":
+            self.display_news(news)
+            prev_page, next_page = self.service.has_next_or_previous_page()
+            navigation_command = self.interface.get_navigation_input(
+                prev_page, next_page
+            )
+            if navigation_command == "q":
                 break
-            if navigation_command == "save":
+            if navigation_command == "s":
                 self._handle_save_news()
                 break
 
     def _handle_save_news(self) -> None:
         """Save news to database and log results."""
         news_summary = self.service.save_news_to_db()
-        print(f"Successfully saved news: {news_summary["added_news"]}")
+        print(f"Successfully saved news: {news_summary['added_news']}")
 
         if news_summary["skipped_news"] > 0:
-            print(f"Skipped news: {news_summary["skipped_news"]}")
+            print(f"Skipped news: {news_summary['skipped_news']}")
+        logging.info("Saved: %s; Skipped: %s",
+            news_summary["added_news"],
+            news_summary['skipped_news']
+        )
 
     def display_news(
             self, news: list[NewsArticle],
-            display_stats: bool = True,
-            language: str = "en"
+            display_stats: bool = True
     ) -> None:
         """
         Display formatted news articles with localized labels 
         and optional statistics.
         """
-
-        lang = self.display.get_localized_labels(language)
+        lang = self.display.get_localized_labels(self.service.language)
         for value in news:
             if value.category:
                 print(f"==== {value.category.capitalize()} ====")
@@ -90,7 +95,6 @@ class CliApp:
 
     def display_stats(self) -> None:
         """Display statistics about the current page and buffer usage."""
-
         separator = "-" * 50
         print(separator)
         print(
@@ -115,17 +119,21 @@ class CliApp:
         """
         Display the main menu with available scenarios for news retrieval.
         """
-        
-        print("\n--- Welcome to NewsA! ---")
-        print("\nPlease choose an option:")
+        print("="*21)
+        print("      NewsA CLI")
+        print("="*21)
 
         options = [
-            "Press 1 to show 3 random news articles.",
-            "Press 2 to explore top news by category.",
-            "Press 3 to search top news by keyword.",
-            "Press 4 to search all news by keyword.",
-            "Press 5 to display saved news.",
-            "Press 6 to view translated top news."
+            "[1] Show random articles",
+            "[2] Top news",
+            "[3] Search in top news by keyword",
+            "[4] Search in all news by keyword",
+            "[5] Search in top news by keyword (auto‑translated to Ukrainian)",
+            "[6] View saved articles",
+            "[7] About project",
+            "[8] Version",
+            "",
+            "[0] Exit"
         ]
 
         for option in options:
@@ -136,14 +144,15 @@ class CliApp:
         """
         Main loop: display menu, prompt user input, and run selected scenario.
         """
-
         scenarios = {
             "1": ("Random news", self.run_random_news_scenario),
             "2": ("Top news by category", self.run_top_news),
             "3": ("Top news by keyword", self.run_keyword_top_news),
             "4": ("All news by keyword", self.run_everything_news),
-            "5": ("Saved news", self.show_news_from_db),
-            "6": ("Translated top news", self.run_translated_top_news)
+            "5": ("Translated top news", self.run_translated_top_news),
+            "6": ("Saved news", self.show_news_from_db),
+            "7": ("About project", self.display.about_project),
+            "8": ("Version", self.version)
         }
 
         while True:
@@ -169,9 +178,13 @@ class CliApp:
                 )
             else:
                 print(
-                "❌ Invalid choice. Please enter a valid scenario number."
-            )
-                    
+                    "❌ Invalid choice. Please enter a valid scenario number."
+                )
+    
+    def version(self):
+        """Show version of project"""
+        print(f"\nVersion: {__version__}\n")
+        
     def run_random_news_scenario(self) -> None:
         """Run scenario for fetching and displaying random news articles."""
         all_news = self.service.fetch_random_news()
@@ -198,7 +211,7 @@ class CliApp:
         query_options = {
             "endpoint": "top_news",
             "category": category,
-            "pagesize": pagesize,
+            "pageSize": pagesize,
             "country": country
         }
         self.service.create_query(**query_options)
@@ -224,7 +237,7 @@ class CliApp:
             "endpoint": "top_news",
             "q": keyword,
             "category": category,
-            "pagesize": pagesize,
+            "pageSize": pagesize,
             "country": country
         }
         self.service.create_query(**query_options)
@@ -251,8 +264,8 @@ class CliApp:
             "endpoint": "everything",
             "q": keyword,
             "language": language,
-            "pagesize": pagesize,
-            "sortby": sorted_by,
+            "pageSize": pagesize,
+            "sortBy": sorted_by,
             "date_range_selection": from_to
         }
         if from_to == 4:
@@ -304,10 +317,9 @@ class CliApp:
         query_options = {
             "endpoint": "everything",
             "q": keyword,
-            "translate": translate,
             "language": "en",
-            "sortby": sorted_by,
-            "date_range_selection": from_to
+            "sortBy": sorted_by,
+            "date_range_selection": from_to,
         }
         if from_to == 4:
             query_options["from_date"] = self.interface.ask_date_from()
@@ -318,9 +330,10 @@ class CliApp:
             "Successfully created query with options: %s",
             query_options
         )
-        self.navigate_news_pages(language="uk")
+        self.service.set_translation_options(translate, "uk")
+        self.navigate_news_pages()
 
-    def handle_news_action(self, choice, news) -> None:
+    def handle_news_action(self, choice: int, news: list[NewsArticle]) -> None:
         """Handle the user's selected action for saved news."""
         message, log_message = self.display.news_action(
             choice, 

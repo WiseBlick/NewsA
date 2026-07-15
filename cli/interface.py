@@ -1,17 +1,17 @@
 import logging
+from typing import Any, Callable
+
 from .info_display import InfoDisplay
 from backend.input_parser import InputParser
 from cli import error
-from typing import Any, Callable
 
 
-class Interface():
+class Interface:
 
 
-    def __init__(self, service: object):
+    def __init__(self):
         self.display = InfoDisplay()
         self.parser = InputParser()
-        self.service = service
         
 
     def ask_and_validate(
@@ -122,25 +122,27 @@ class Interface():
             )
         return date_to
     
-    def get_navigation_input(self) -> str:
-        """Ask the user whether to go forward, backward, or exit news browsing"""
+    def get_navigation_input(self, prev_page: bool, next_page: bool) -> str:
+        """
+        Ask the user whether to go forward, backward, or exit news browsing
+        """
         print("\n===== Choose option =====")
-        prev_page, next_page = self.service.has_next_or_previous_page()
         if prev_page:
-            print(f"Enter 'prev' ← --- Previous page")
+            print(f"[p] Previous page")
         if next_page:
-            print(f"Enter 'next' → --- Next page")
+            print(f"[n] Next page")
         print()
-        print("For save all news and exit enter --- 'save'")
-        print("For exit Enter --- 'exit' ✖")
+        print("[s] Save articles")
+        print("[q] Back to main menu")
+        print()
         
         while True:
             user_input = input("Enter a chosen option: ").strip()
-            if user_input == "prev" and prev_page:
-                direction = "prev"
-            elif user_input == "next" and next_page:
-                direction = "next"
-            elif user_input == "exit" or user_input == "save":
+            if user_input == "p" and prev_page:
+                direction = "p"
+            elif user_input == "n" and next_page:
+                direction = "n"
+            elif user_input == "q" or user_input == "s":
                 direction = user_input
             else:
                 print("⚠️ Invalid option")
@@ -155,13 +157,6 @@ class Interface():
             self.parser.delete_news
             )
         return choice
-    
-    def handle_news_action(self, choice) -> None:
-        message, log_message = self.display.news_action(choice, self.service.total_results)
-        self.service.news_action(choice)
-        print(message)
-        logging.info(log_message)
-        return
 
     def ask_translate_mode(self) -> int:
         """Ask user what translete"""

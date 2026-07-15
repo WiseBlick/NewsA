@@ -2,7 +2,9 @@ import requests
 import logging
 from typing import Any
 
+
 import config
+from models import QueryParams
 from cli import error
 
 
@@ -16,19 +18,15 @@ class NewsAPI():
     extraction of useful fields such as article content, sources, 
     and statistics.
     """
-
-    def __init__(self):
-       pass
-    
     def fetch_news_by_params(
-            self, url: str, params: dict[str, Any]
+            self, url: str, query_params: QueryParams
     )-> dict[str, Any]:
         """
         Fetch news data from NewsAPI using custom parameters.
         """
         try:
             response = requests.get(
-                url, params=params, timeout=15
+                url, params=query_params, timeout=15
             )
             response.raise_for_status()
             response_data = response.json()
@@ -43,7 +41,7 @@ class NewsAPI():
         """
 
 
-        params = {
+        query_params: QueryParams = {
             "apiKey": config.API_KEY,
             "category": category,
             "pageSize": 4,
@@ -52,7 +50,7 @@ class NewsAPI():
         data: dict[str, Any] = {}
         try:
             response = requests.get(
-                config.ENDPOINTS["top_news"], params=params, timeout=15
+                config.ENDPOINTS["top_news"], params=query_params, timeout=15
             )
             response.raise_for_status()
             data = response.json()

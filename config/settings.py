@@ -11,14 +11,14 @@ JSON_EXPORT_FILE_NAME = Path("exports/news.json")
 FILE_DAILY_STATS = Path("stats/query_count.json")
 DATABASE_PATH = Path("storage/news.db")
 
-ENDPOINTS = {
+ENDPOINTS: dict[str, str] = {
     "top_news": "https://newsapi.org/v2/top-headlines",
     "everything": "https://newsapi.org/v2/everything",
     "sources": "https://newsapi.org/v2/sources"
 }
 
-LIMIT_PAGESIZE = 100
-LIMIT_QUERY = 100
-NORM_PAGESIZE = 30  # Margin in % for stability of results
-MAX_EMPTY_RESPONSES = 3
-LIMIT_TRANSLATOR = 45000
+LIMIT_PAGESIZE: int = 100
+LIMIT_QUERY: int = 100
+NORM_PAGESIZE: int = 30  # Margin in % for stability of results
+MAX_EMPTY_RESPONSES: int = 3
+LIMIT_TRANSLATOR: int = 45000

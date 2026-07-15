@@ -7,7 +7,7 @@ class InfoDisplay():
         """Display numbered list of available categories from config."""
         print("\n=== Choose from possible categories ===")
         for i, category in enumerate(config.CATEGORIES, start=1):
-            print(f"{i:2d} --- {category.title()}")
+            print(f"[{i}] --- {category.title()}")
         print()
 
     def keyword(self) -> None:
@@ -33,14 +33,14 @@ class InfoDisplay():
         """Display available sorting options for news."""
         print("\n=== Choose a sorting option ===")
         for i, (key, option) in enumerate(config.SORTED_BY_LIST):
-            print(f"{i:2d} --- {option}")
+            print(f"[{i}] --- {option}")
         print()
 
     def countries(self) -> None:
         """Display numbered list of available countries in columns."""
         print("\n=== Choose from possible countries ===")
         for i, (key, country) in enumerate(config.COUNTRIES_LIST):
-            formatted = f"{i} - {country.capitalize()}".ljust(30)
+            formatted = f"[{i}] - {country.capitalize()}".ljust(30)
             print(formatted, end="")
             if i % 3 == 0:
                 print()
@@ -50,7 +50,7 @@ class InfoDisplay():
         """Display numbered list of available languages in columns."""
         print("\n=== Choose from possible languages ===")
         for i, (key, language) in enumerate(config.LANGUAGES_LIST):
-            formatted = f"{i} - {language.capitalize()}".ljust(25)
+            formatted = f"[{i}] - {language.capitalize()}".ljust(25)
             print(formatted, end="")
             if i % 3 == 0:
                 print()
@@ -60,7 +60,7 @@ class InfoDisplay():
         """Display menu for selecting a time period"""
         print("\nChoose the time period you need:")
         for i, (key, data_range) in enumerate(config.DATA_RANGE_LIST):
-            print(f"{i:2d} - {data_range}")
+            print(f"[{i}] - {data_range}")
         print()
 
     def date_from(self) -> None:
@@ -130,3 +130,29 @@ class InfoDisplay():
             3: ("Exported %s saved news to CSV file.", news_len)
         }
         return message_dict[choice], loggin_dict[choice]
+    
+    def about_project(self):
+
+        print(
+            "\nNewsA CLI\n"
+            "Version: 1.0.0\n"
+
+            "Author: Volodymyr Mohnyuk\n"
+
+            "A command-line application for browsing and managing\n"
+            "news using NewsAPI.\n"
+
+            "Features:\n"
+            "• Search news\n"
+            "• Save articles\n"
+            "• Export to CSV and JSON\n"
+            "• Integration with NewsAPI\n"
+            "• News buffering system\n"
+            "• Pagination support\n"
+            "• Keyword search\n"
+            "• Filtering by parameters\n"
+            "• Handling NewsAPI limitations (fewer results than requested)\n"
+            "• Multiple news scenarios\n"
+            "• SQLite integration\n"
+            "• Translation of news to Ukrainian\n"
+        )

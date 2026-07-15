@@ -8,13 +8,14 @@ from dataclasses import asdict
 
 import config
 from models import NewsArticle
+from models import DailyStats
 
 
 class FileStorage:
 
 
     def __init__(self):
-        self.daily_stats: dict[str, Any] = {}
+        self.daily_stats: DailyStats = {}
 
     def export_to_json(self, news: list[NewsArticle], filename: str | None = None
     ) -> None:
@@ -33,7 +34,7 @@ class FileStorage:
     def save_to_json_file(
             self,
             path: str | Path,
-            data: dict[str, Any] | list[NewsArticle],
+            data: DailyStats | list[NewsArticle],
             message_log_success: str,
             message_log_error: str
         ) -> bool:
@@ -77,7 +78,7 @@ class FileStorage:
         """Save daily statistics count into stats file."""
 
         path: str | Path = config.FILE_DAILY_STATS
-        daily_stats: dict[str, int] = self.get_data_from_file(filename=path)
+        daily_stats: DailyStats = self.get_data_from_file(filename=path)
         self.update_daily_stat(daily_stats, stats_name, count)
         
         log_label = stats_name.capitalize().replace("_", " ")
@@ -92,7 +93,7 @@ class FileStorage:
                 )
     
     def update_daily_stat(
-            self, daily_stats: dict[str, int], stats_name: str, count: int
+            self, daily_stats: DailyStats, stats_name: str, count: int
     ) -> None:
         """
         Update daily statistics: refresh date if needed and increment counter.

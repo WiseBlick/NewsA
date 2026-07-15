@@ -8,13 +8,17 @@ It allows users to fetch, filter, sort, cache, and process news with pagination 
 ## Features
 
 - Integration with NewsAPI
-- News caching system
+- News buffering system
+- Search news
+- Save articles
 - Pagination support
 - Keyword search
 - Filtering by parameters
 - Handling NewsAPI limitations (fewer results than requested)
 - Multiple news scenarios
-
+- SQLite integration
+- Export to CSV / JSON
+- Translation of news to Ukrainian
 ---
 
 ## Project status
@@ -22,11 +26,8 @@ It allows users to fetch, filter, sort, cache, and process news with pagination 
 In active development.
 
 Planned features:
-- SQLite integration
-- Export to CSV / JSON
-- Translation of news to Ukrainian
-- Logging system
-- Flask web interface
+- Add code testing
+- Django web interface
 
 ---
 
