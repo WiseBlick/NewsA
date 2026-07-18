@@ -1,3 +1,4 @@
+# NewsAPI
 CATEGORIES: list[str] = [
     "business", "entertainment", "general",
     "health", "science", "sports", "technology"
@@ -8,16 +9,6 @@ SORTED_BY: dict[str, str] = {
     "popularity": "Popularity   -  === This sort may not find news ===",
     "publishedAt": "Published at",
     }
-
-DATA_RANGE: dict[str | int, str] = {
-    "not": "Search all dates",
-    1: "Last day",
-    2: "Last week",
-    3: "last 30 days",
-    }
-
-BLOCKED: list[str] = ["Russian"]
-
 COUNTRIES: dict[str, str] = {
     "not": "All country",
     "ar": "Argentina",
@@ -67,12 +58,20 @@ LANGUAGES: dict[str, str] = {
     "ud": "Urdu",
     "zh": "Chinese"
 }
-
 COUNTRIES_LIST = list(COUNTRIES.items())
 LANGUAGES_LIST = list(LANGUAGES.items())
 SORTED_BY_LIST = list(SORTED_BY.items())
-DATA_RANGE_LIST = list(DATA_RANGE.items())
 
+# else
+DATA_RANGE: dict[str | int, str] = {
+    "not": "Search all dates",
+    1: "Last 2 day",
+    2: "Last week",
+    3: "last 30 days",
+    4: "Custom date range"
+    }
+DATA_RANGE_LIST = list(DATA_RANGE.items())
+BLOCKED: list[str] = ["Russian"]
 
 FIELDNAMES: list[str] = [
     "source_id", "source_name", "author", "published_at", "category", 
@@ -93,3 +92,4 @@ MIN_REQUIRED_PAGESIZE: dict[int, int] = {
     6: 9,
 }
 
+EDIT_FROM = "e"

@@ -269,8 +269,7 @@ class CliApp:
             "date_range_selection": from_to
         }
         if from_to == 4:
-            query_options["from_date"] = self.interface.ask_date_from()
-            query_options["to_date"] = self.interface.ask_date_to()
+            query_options = self.interface.ask_date_from_and_to(query_options)
 
         self.service.create_query(**query_options)
         logging.info(
@@ -322,9 +321,8 @@ class CliApp:
             "date_range_selection": from_to,
         }
         if from_to == 4:
-            query_options["from_date"] = self.interface.ask_date_from()
-            query_options["to_date"] = self.interface.ask_date_to()
-
+            query_options = self.interface.ask_date_from_and_to(query_options)
+            
         self.service.create_query(**query_options)
         logging.info(
             "Successfully created query with options: %s",

@@ -5,8 +5,9 @@
 __pycache__/
 *.pyc
 
-# Log files
-*.log
+# Logs
+logs/*
+!logs/.gitkeep
 
 # Virtual environment
 venv/

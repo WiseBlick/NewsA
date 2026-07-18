@@ -118,6 +118,7 @@ class NewsService:
         query_params["apiKey"] = config.API_KEY
         self.endpoint_url: str = config.ENDPOINTS[query_params["endpoint"]]
         self.user_pagesize = query_params.get("pageSize", 3)
+        query_params["pageSize"] = self.user_pagesize
         query_params = self.apply_date_range(
             query_params.get("date_range_selection", False), query_params
         )
@@ -144,14 +145,18 @@ class NewsService:
         """
         if not date_range_selection:
             return query_params
-        query_params["to_date"] = datetime.now().replace(microsecond=0)
-        if date_range_selection == 1:
-            time_range = timedelta(days=1)    
-        elif date_range_selection == 2:
-            time_range = timedelta(weeks=1)
-        else:
-            time_range = timedelta(days=30)
-        query_params["from_date"] = query_params["to_date"] - time_range
+        if date_range_selection != 4:
+            date_to = datetime.now().replace(microsecond=0)
+            query_params["to"] = date_to.strftime("%Y-%m-%dT%H:%M:%S")
+            if date_range_selection == 1:
+                time_range = timedelta(days=2)    
+            elif date_range_selection == 2:
+                time_range = timedelta(weeks=1)
+            else:
+                time_range = timedelta(days=30)
+            date_from = date_to - time_range
+            query_params["from"] = date_from.strftime("%Y-%m-%dT%H:%M:%S")
+        query_params.pop("date_range_selection")
         return query_params
 
     def update_current_page(self, page_direction: str) -> bool:
@@ -283,7 +288,7 @@ class NewsService:
             "(needed %s, requested %s)",
             current_count,
             self.user_pagesize,
-            self.query_params['pagesize']
+            self.query_params['pageSize']
 
         )
         self.update_page_stats(current_count)

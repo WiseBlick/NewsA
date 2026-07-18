@@ -16,10 +16,10 @@ class EmptyKeywordError(ValidationError):
     default_message = "Please enter correct keyword."
 
 class InvalidDateFormatError(ValidationError):
-    default_message = "Please enter the 'From' date in the correct format."
+    default_message = "Please enter the date in the correct format."
 
 class InvalidDateRangeError(ValidationError):
-    """Raised when the 'From' date is outside the allowed range"""
+    """Raised when the date is outside the allowed range"""
     default_message = "The 'From' date must be yesterday or earlier."
 
 class BlockedError(ValidationError):
@@ -34,12 +34,6 @@ class WrongRangeError(ValidationError):
     def __init__(self, start, end):
         super().__init__(f"Please enter a number between {start} and {end}")
   
-
-class NoDateFromError(CustomBaseError):
-    """Raised when the required 'from' date is missing."""
-    def __init__(self):
-        super().__init__("No date 'from'. Unexpected state.")
-    
 class LimitQueryError(CustomBaseError):
     """Raised when the request limit is exceeded."""
     def __init__(self):

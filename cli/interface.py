@@ -1,10 +1,11 @@
 import logging
 from typing import Any, Callable
 
+import config
 from .info_display import InfoDisplay
 from backend.input_parser import InputParser
 from cli import error
-
+from models import QueryParams
 
 class Interface:
 
@@ -28,9 +29,6 @@ class Interface:
             except error.ValidationError as e:
                 self.show_error(e)
                 continue
-            except error.NoDateFromError as e:
-                logging.error(e)
-                break
             
             return valid_input
 
@@ -104,6 +102,16 @@ class Interface:
         print(f"You selected: {date_range[1]}")
         return date_range[0]
     
+    def ask_date_from_and_to(self, query_options: QueryParams) -> QueryParams:
+        while True:
+            date_from = self.ask_date_from()
+            date_to = self.ask_date_to(date_from)
+            if date_to == config.EDIT_FROM:
+                continue
+            query_options["from"] = self.parser.format_date(date_from)
+            query_options["to"] = self.parser.format_date(date_to)
+            return query_options
+
     def ask_date_from(self) -> str:
         """Prompt the user to enter a valid 'from' date for the news search"""
         self.display.date_from()
@@ -113,12 +121,12 @@ class Interface:
             )
         return date_from
     
-    def ask_date_to(self) -> str:
+    def ask_date_to(self, date_from) -> str:
         """Prompt the user to enter a valid 'to' date for the news search"""
         self.display.date_to()
         date_to = self.ask_and_validate(
             "Enter 'to' date: ",
-            self.parser.date_to
+            lambda user_input: self.parser._parse_date_to(user_input, date_from)
             )
         return date_to
     

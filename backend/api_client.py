@@ -39,8 +39,6 @@ class NewsAPI():
         Fetch a single top news article from NewsAPI
         for the given category and page.
         """
-
-
         query_params: QueryParams = {
             "apiKey": config.API_KEY,
             "category": category,

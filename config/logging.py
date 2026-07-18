@@ -10,7 +10,7 @@ class AppLogger:
     def setup() -> None:
         """Configure logging to file and console."""
 
-        Path("logs").mkdir(exist_ok=True)
+        Path("logs").mkdir(parents=True, exist_ok=True)
 
         logging.basicConfig(
             level=logging.INFO,

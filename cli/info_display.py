@@ -77,6 +77,7 @@ class InfoDisplay():
             "The 'To' date must be today or any earlier date, "
             "but not earlier than the 'From' date.\n"
         )
+        print("[e] Edit 'from' date\n")
 
     def confirm_delete_news(self) -> None:
         """Display menu for deleting or exporting saved news."""
