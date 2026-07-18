@@ -351,7 +351,7 @@ class NewsService:
                     source_id=values["source"]["id"],
                     source_name=values["source"]["name"],
                     author=values.get("author", "Unknown"),
-                    published_at=self.format_date(
+                    published_at=self.normalize_date(
                         values.get("publishedAt", None)
                         ),
                     category=category,
@@ -366,7 +366,7 @@ class NewsService:
             news_data.append(article)         
         return news_data
 
-    def format_date(self, date: Optional[str]) -> Optional[str]:
+    def normalize_date(self, date: Optional[str]) -> Optional[str]:
         """Convert ISO 8601 date string into 'YYYY-MM-DD HH:MM' format."""
         if not date:
             return None
@@ -375,6 +375,14 @@ class NewsService:
             return dt.strftime("%Y-%m-%d %H:%M")
         except ValueError:
             return None
+    
+    def format_date(self, date_object: datetime) -> str:
+        """Format datetime into NewsAPI-compatible string."""
+        if date_object.time() == datetime.min.time():
+            date_str = date_object.strftime("%Y-%m-%d")
+        else:
+            date_str = date_object.strftime("%Y-%m-%dT%H:%M:%S")
+        return date_str
     
     def has_next_or_previous_page(self) -> tuple[bool, bool]:
         """Return (prev_page, next_page) availability as booleans"""

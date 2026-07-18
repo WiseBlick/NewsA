@@ -2,10 +2,12 @@ __version__ = "1.0.0"
 import sys
 import logging
 
-from config import AppLogger
+import config
 from models import NewsArticle
 from backend.service import NewsService
 from cli import error
+
+from models import QueryParams
 from cli.interface import Interface
 from cli.info_display import InfoDisplay
 
@@ -342,9 +344,19 @@ class CliApp:
         logging.info(log_message)
         return
     
+    def ask_date_from_and_to(self, query_options: QueryParams) -> QueryParams:
+        while True:
+            date_from = self.interface.ask_date_from()
+            date_to = self.interface.ask_date_to(date_from)
+            if date_to == config.EDIT_FROM:
+                continue
+            query_options["from"] = self.service.format_date(date_from)
+            query_options["to"] = self.service.format_date(date_from)
+            return query_options
+        
 if __name__ == "__main__":
-    AppLogger.setup()
-    sys.excepthook = AppLogger.log_uncaught_exceptions
+    config.AppLogger.setup()
+    sys.excepthook = config.AppLogger.log_uncaught_exceptions
 
     cli = CliApp()
     cli.run_cli()

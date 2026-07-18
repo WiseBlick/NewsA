@@ -13,10 +13,14 @@ class NewsBuffer:
 
     def clear_buffer(self):
         """Clear buffer from old article"""
-        self.news: list[NewsArticle] = []
+        self.news= []
 
-    def get_page(self, current_page, user_pagesize):
+    def get_page(
+        self,
+        current_page: int,
+        user_pagesize: int
+    ) -> list[NewsArticle]:
         """Get right range of article from buffer"""
-        end_list: int = int(current_page * user_pagesize)
-        start_list: int = end_list - user_pagesize
+        end_list = current_page * user_pagesize
+        start_list = end_list - user_pagesize
         return self.news[start_list:end_list]

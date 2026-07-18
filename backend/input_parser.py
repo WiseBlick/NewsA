@@ -116,14 +116,6 @@ class InputParser():
             return datetime.fromisoformat(user_input)
         except (ValueError, TypeError):
             raise error.InvalidDateFormatError()
-
-    def format_date(self, date_object: datetime) -> str:
-        """Format datetime into NewsAPI-compatible string."""
-        if date_object.time() == datetime.min.time():
-            date_str = date_object.strftime("%Y-%m-%d")
-        else:
-            date_str = date_object.strftime("%Y-%m-%dT%H:%M:%S")
-        return date_str
     
     def delete_news(self, user_input: str) -> int:
         """Validate delete option (1 or 4)"""
@@ -144,3 +136,19 @@ class InputParser():
         if "[BLOCKED]" in option:
             raise error.BlockedError(option, parameter_name)
         return
+
+    def navigation(
+              self, user_input: str,
+              prev_page: bool,
+              next_page: bool
+    ) -> str:
+
+        if user_input == "p" and prev_page:
+            return user_input
+        elif user_input == "n" and next_page:
+            return user_input
+        elif user_input == "q" or user_input == "s":
+            return user_input
+        else:
+            raise error.InvalidOptionError
+        

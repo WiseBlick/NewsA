@@ -132,8 +132,8 @@ class InfoDisplay():
         }
         return message_dict[choice], loggin_dict[choice]
     
-    def about_project(self):
-
+    def about_project(self) -> None:
+        """Display information about project"""
         print(
             "\nNewsA CLI\n"
             "Version: 1.0.0\n"
@@ -157,3 +157,15 @@ class InfoDisplay():
             "• SQLite integration\n"
             "• Translation of news to Ukrainian\n"
         )
+    
+    def navigation(self, prev_page: bool, next_page: bool) -> None:
+        print()
+        print("===== Choose option =====")
+        if prev_page:
+            print(f"[p] Previous page")
+        if next_page:
+            print(f"[n] Next page")
+        print()
+        print("[s] Save articles")
+        print("[q] Back to main menu")
+        print()

@@ -1,11 +1,11 @@
 import logging
 from typing import Any, Callable
 
-import config
+
 from .info_display import InfoDisplay
 from backend.input_parser import InputParser
 from cli import error
-from models import QueryParams
+
 
 class Interface:
 
@@ -13,7 +13,6 @@ class Interface:
     def __init__(self):
         self.display = InfoDisplay()
         self.parser = InputParser()
-        
 
     def ask_and_validate(
             self, prompt_text: str, parser_name: Callable[[str], Any]
@@ -101,16 +100,6 @@ class Interface:
             )
         print(f"You selected: {date_range[1]}")
         return date_range[0]
-    
-    def ask_date_from_and_to(self, query_options: QueryParams) -> QueryParams:
-        while True:
-            date_from = self.ask_date_from()
-            date_to = self.ask_date_to(date_from)
-            if date_to == config.EDIT_FROM:
-                continue
-            query_options["from"] = self.parser.format_date(date_from)
-            query_options["to"] = self.parser.format_date(date_to)
-            return query_options
 
     def ask_date_from(self) -> str:
         """Prompt the user to enter a valid 'from' date for the news search"""
@@ -126,36 +115,24 @@ class Interface:
         self.display.date_to()
         date_to = self.ask_and_validate(
             "Enter 'to' date: ",
-            lambda user_input: self.parser._parse_date_to(user_input, date_from)
+            lambda user_input: self.parser._parse_date_to(
+                user_input, date_from
             )
+        )
         return date_to
     
     def get_navigation_input(self, prev_page: bool, next_page: bool) -> str:
         """
         Ask the user whether to go forward, backward, or exit news browsing
         """
-        print("\n===== Choose option =====")
-        if prev_page:
-            print(f"[p] Previous page")
-        if next_page:
-            print(f"[n] Next page")
-        print()
-        print("[s] Save articles")
-        print("[q] Back to main menu")
-        print()
-        
-        while True:
-            user_input = input("Enter a chosen option: ").strip()
-            if user_input == "p" and prev_page:
-                direction = "p"
-            elif user_input == "n" and next_page:
-                direction = "n"
-            elif user_input == "q" or user_input == "s":
-                direction = user_input
-            else:
-                print("⚠️ Invalid option")
-                continue
-            return direction
+        self.display.navigation(prev_page, next_page)
+        direction = self.ask_and_validate(
+            "Enter a chosen option: ",
+            lambda user_input: self.parser.navigation(
+                user_input, prev_page, next_page
+            )
+        )
+        return direction
     
     def ask_news_action(self) -> int:
         """Asks the user whether to delete all news?"""
@@ -176,4 +153,6 @@ class Interface:
         return choice
     
     def show_error(self, e: Any) -> None:
-        print(f"\n[!] {e}\n")
+        print()
+        print(f"[!] {e}")
+        print()

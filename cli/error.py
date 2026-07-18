@@ -22,6 +22,9 @@ class InvalidDateRangeError(ValidationError):
     """Raised when the date is outside the allowed range"""
     default_message = "The 'From' date must be yesterday or earlier."
 
+class InvalidOptionError(ValidationError):
+    default_message = "Invalid option selected."
+
 class BlockedError(ValidationError):
     """News search is blocked for this option!"""
     def __init__(self, value, type_option):
@@ -34,6 +37,8 @@ class WrongRangeError(ValidationError):
     def __init__(self, start, end):
         super().__init__(f"Please enter a number between {start} and {end}")
   
+
+
 class LimitQueryError(CustomBaseError):
     """Raised when the request limit is exceeded."""
     def __init__(self):
