@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 import config
 from cli import error
 from backend.input_parser import InputParser
+from models import Option
 
 @pytest.fixture
 def parser():
@@ -92,7 +93,7 @@ def test_sorted_by_returns_list(parser):
 def test_country_returns_list(parser):
     user_input = "1"
     result = parser.country(user_input)
-    assert result == config.COUNTRIES_LIST[1]
+    assert result == config.COUNTRIES[1]
     
     
 # test language
@@ -100,7 +101,7 @@ def test_country_returns_list(parser):
 def test_language_returns_list(parser):
     user_input = "1"
     result = parser.language(user_input)
-    assert result == config.LANGUAGES_LIST[1]
+    assert result == config.LANGUAGES[1]
 
 # test date_range
 
@@ -181,4 +182,55 @@ def test_translate_returns_integer(parser):
 
 def test_check_blocked_raises_blocked_error(parser):
     with pytest.raises(error.BlockedError):
-        parser.check_blocked("[BLOCKED] Test", "country")
+        parser.check_blocked(Option("ru", "Russia", True), "country")
+
+# test navigation
+
+def test_navigation_previous(parser):
+    user_input = config.CMD_PREV
+    prev_page = True
+    next_page = False
+    result = parser.navigation(user_input, prev_page, next_page)
+    assert result == config.CMD_PREV
+
+def test_navigation_next(parser):
+    user_input = config.CMD_NEXT
+    prev_page = True
+    next_page = True
+    result = parser.navigation(user_input, prev_page, next_page)
+    assert result == config.CMD_NEXT
+
+def test_navigation_save(parser):
+    user_input = config.CMD_SAVE
+    prev_page = True
+    next_page = False
+    result = parser.navigation(user_input, prev_page, next_page)
+    assert result == config.CMD_SAVE
+
+def test_navigation_back(parser):
+    user_input = config.CMD_BACK
+    prev_page = True
+    next_page = False
+    result = parser.navigation(user_input, prev_page, next_page)
+    assert result == config.CMD_BACK
+
+def test_navigation_raise_invalid_option_previous(parser):
+    user_input = config.CMD_PREV
+    prev_page = False
+    next_page = False
+    with pytest.raises(error.InvalidOptionError):
+        parser.navigation(user_input, prev_page, next_page)
+
+def test_navigation_raise_invalid_option_next(parser):
+    user_input = config.CMD_NEXT
+    prev_page = False
+    next_page = False
+    with pytest.raises(error.InvalidOptionError):
+        parser.navigation(user_input, prev_page, next_page)
+
+def test_navigation_raise_invalid_option_not_command(parser):
+    user_input = ""
+    prev_page = False
+    next_page = False
+    with pytest.raises(error.InvalidOptionError):
+        parser.navigation(user_input, prev_page, next_page)

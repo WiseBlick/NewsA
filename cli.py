@@ -1,4 +1,4 @@
-__version__ = "1.0.0"
+__version__ = "0.5.0"
 import sys
 import logging
 
@@ -49,9 +49,9 @@ class CliApp:
             navigation_command = self.interface.get_navigation_input(
                 prev_page, next_page
             )
-            if navigation_command == "q":
+            if navigation_command == config.CMD_BACK:
                 break
-            if navigation_command == "s":
+            if navigation_command == config.CMD_SAVE:
                 self._handle_save_news()
                 break
 
@@ -270,7 +270,7 @@ class CliApp:
             "sortBy": sorted_by,
             "date_range_selection": from_to
         }
-        if from_to == 4:
+        if from_to == config.DATE_RANGE_CUSTOM:
             query_options = self.interface.ask_date_from_and_to(query_options)
 
         self.service.create_query(**query_options)
@@ -298,7 +298,7 @@ class CliApp:
         )
         
         choice = self.interface.ask_news_action()
-        if choice == 4:
+        if choice == config.DATE_RANGE_CUSTOM:
          return
         self.handle_news_action(choice, news)
     
@@ -322,7 +322,7 @@ class CliApp:
             "sortBy": sorted_by,
             "date_range_selection": from_to,
         }
-        if from_to == 4:
+        if from_to == config.DATE_RANGE_CUSTOM:
             query_options = self.interface.ask_date_from_and_to(query_options)
             
         self.service.create_query(**query_options)

@@ -1,6 +1,5 @@
 import logging
 from deep_translator import MyMemoryTranslator
-from typing import Any
 
 import config
 from models import NewsArticle
@@ -51,8 +50,7 @@ class TranslatorService:
                     e
                 )
                 translated_values = values
-
-            for i, translated in enumerate(translated_values):
-                setattr(news[i], key, translated)
+            for article, translated in zip(news, translated_values):
+                setattr(article, key, translated)
 
         return news, chars_count

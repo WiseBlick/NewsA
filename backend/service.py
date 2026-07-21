@@ -2,7 +2,7 @@ import math
 import re
 import random
 import logging
-from typing import Any, Literal, Optional
+from typing import Any, Optional
 from datetime import datetime, timedelta
 
 import config
@@ -113,14 +113,14 @@ class NewsService:
         set endpoint URL, apply options, and normalize values.
         """
         query_params: QueryParams = {
-            k: v for k, v in kwargs.items() if v != "not"
+            k: v for k, v in kwargs.items() if v != config.OPTION_SKIP
         }
         query_params["apiKey"] = config.API_KEY
         self.endpoint_url: str = config.ENDPOINTS[query_params["endpoint"]]
         self.user_pagesize = query_params.get("pageSize", 3)
         query_params["pageSize"] = self.user_pagesize
         query_params = self.apply_date_range(
-            query_params.get("date_range_selection", False), query_params
+            query_params.get("date_range_selection", None), query_params
         )
         query_params["page"] = query_params.get("page", 1)
         # Margin in % for stability of results
@@ -137,7 +137,7 @@ class NewsService:
         return max(calculated, min_required.get(user_pagesize, 0))
     
     def apply_date_range(
-            self, date_range_selection: int, query_params: QueryParams
+            self, date_range_selection: str | None, query_params: QueryParams
     )-> QueryParams:
         """
         Apply a date range ('from' and 'to') to query parameters based on 
@@ -145,16 +145,11 @@ class NewsService:
         """
         if not date_range_selection:
             return query_params
-        if date_range_selection != 4:
+        if date_range_selection != config.DATE_RANGE_CUSTOM:
             date_to = datetime.now().replace(microsecond=0)
             query_params["to"] = date_to.strftime("%Y-%m-%dT%H:%M:%S")
-            if date_range_selection == 1:
-                time_range = timedelta(days=2)    
-            elif date_range_selection == 2:
-                time_range = timedelta(weeks=1)
-            else:
-                time_range = timedelta(days=30)
-            date_from = date_to - time_range
+
+            date_from = date_to - config.TIME_RANGES[date_range_selection]
             query_params["from"] = date_from.strftime("%Y-%m-%dT%H:%M:%S")
         query_params.pop("date_range_selection")
         return query_params
@@ -162,10 +157,10 @@ class NewsService:
     def update_current_page(self, page_direction: str) -> bool:
         """Update the current page index based on navigation direction."""
 
-        if page_direction in ("n", "p"):
-            if page_direction == "n":
+        if page_direction in (config.CMD_NEXT, config.CMD_PREV):
+            if page_direction == config.CMD_NEXT:
                  self.current_page += 1
-            elif page_direction == "p":
+            elif page_direction == config.CMD_PREV:
                  self.current_page -= 1
             logging.info(
                 "User chose '%s' option. "
@@ -188,7 +183,7 @@ class NewsService:
         return False
     
     def get_news(
-            self, page_direction: Literal["n", "p"]
+            self, page_direction: str
     ) -> list[NewsArticle] | None:
         """
         Retrieve news for the next or previous page.

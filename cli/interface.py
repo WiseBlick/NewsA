@@ -68,8 +68,8 @@ class Interface:
             "Enter an option number: ",
             self.parser.sorted_by
             )      
-        print(f"You selected: {sorted_by[1].split('  -  ')[0]}\n")
-        return sorted_by[0]
+        print(f"You selected: {sorted_by.name}\n")
+        return sorted_by.code
           
     def ask_country(self) -> str:
         """Ask the country number from the user"""
@@ -78,8 +78,8 @@ class Interface:
             "Enter a chosen country number: ",
             self.parser.country
             )
-        print(f"You selected: {country[1]}\n")
-        return country[0]
+        print(f"You selected: {country.name}\n")
+        return country.code
 
     def ask_language(self) -> str:
         """Prompt the user to select a language."""
@@ -88,18 +88,18 @@ class Interface:
             "Enter a chosen language number: ",
             self.parser.language
             )
-        print(f"You selected: {language[1]}\n")
-        return language[0]
+        print(f"You selected: {language.name}\n")
+        return language.code
 
     def ask_date_range(self) -> str | int:
         """Prompt the user to select a time period option."""
         self.display.date_range()
-        date_range = self.ask_and_validate(
+        date_ranges = self.ask_and_validate(
             "Enter an option number: ",
             self.parser.date_range
             )
-        print(f"You selected: {date_range[1]}")
-        return date_range[0]
+        print(f"You selected: {date_ranges.name}")
+        return date_ranges.code
 
     def ask_date_from(self) -> str:
         """Prompt the user to enter a valid 'from' date for the news search"""

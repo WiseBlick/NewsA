@@ -1,77 +1,84 @@
+from models import Option
+from datetime import timedelta
+
+
 # NewsAPI
+OPTION_SKIP = "skip"
 CATEGORIES: list[str] = [
     "business", "entertainment", "general",
     "health", "science", "sports", "technology"
     ]
-SORTED_BY: dict[str, str] = {
-    "not": "Without sorting",
-    "relevancy": "Relevancy   -   === This sort may not give all the news ===",
-    "popularity": "Popularity   -  === This sort may not find news ===",
-    "publishedAt": "Published at",
-    }
-COUNTRIES: dict[str, str] = {
-    "not": "All country",
-    "ar": "Argentina",
-    "at": "Austria",
-    "au": "Australia",
-    "be": "Belgium",
-    "bg": "Bulgaria",
-    "br": "Brazil",
-    "ca": "Canada",
-    "ch": "Switzerland",
-    "cn": "China",
-    "cz": "Czech Republic",
-    "de": "Germany",
-    "fr": "France",
-    "gb": "United Kingdom",
-    "gr": "Greece",
-    "il": "Israel",
-    "in": "India",
-    "it": "Italy",
-    "jp": "Japan",
-    "kr": "South Korea",
-    "lt": "Lithuania",
-    "lv": "Latvia",
-    "ru": "Russian [BLOCKED]",
-    "no": "Norway",
-    "pl": "Poland",
-    "se": "Sweden",
-    "tr": "Turkey",
-    "tw": "Taiwan",
-    "ua": "Ukraine",
-    "us": "United States",
-    }
-LANGUAGES: dict[str, str] = {
-    "not": "All languages",
-    "ar": "Arabic",
-    "de": "German",
-    "en": "English",
-    "es": "Spanish",
-    "fr": "French",
-    "he": "Hebrew",
-    "it": "Italian",
-    "nl": "Dutch",
-    "no": "Norwegian",
-    "pt": "Portuguese",
-    "ru": "Russian [BLOCKED]",
-    "sv": "Swedish",
-    "ud": "Urdu",
-    "zh": "Chinese"
-}
-COUNTRIES_LIST = list(COUNTRIES.items())
-LANGUAGES_LIST = list(LANGUAGES.items())
-SORTED_BY_LIST = list(SORTED_BY.items())
+SORTED_BY = (
+    Option(code=OPTION_SKIP, name="Without sorting"),
+    Option(code="relevancy", name="Relevancy"),
+    Option(code="popularity", name="Popularity"),
+    Option(code="publishedAt", name="Published at"),
+)
+COUNTRIES = (
+    Option(code=OPTION_SKIP, name="All country"),
+    Option(code="ar", name="Argentina"),
+    Option(code="at", name="Austria"),
+    Option(code="au", name="Australia"),
+    Option(code="be", name="Belgium"),
+    Option(code="bg", name="Bulgaria"),
+    Option(code="br", name="Brazil"),
+    Option(code="ca", name="Canada"),
+    Option(code="ch", name="Switzerland"),
+    Option(code="cn", name="China"),
+    Option(code="cz", name="Czech Republic"),
+    Option(code="de", name="Germany"),
+    Option(code="fr", name="France"),
+    Option(code="gb", name="United Kingdom"),
+    Option(code="gr", name="Greece"),
+    Option(code="il", name="Israel"),
+    Option(code="in", name="India"),
+    Option(code="it", name="Italy"),
+    Option(code="jp", name="Japan"),
+    Option(code="kr", name="South Korea"),
+    Option(code="lt", name="Lithuania"),
+    Option(code="lv", name="Latvia"),
+    Option(code="ru", name="Russian", blocked=True),
+    Option(code="no", name="Norway"),
+    Option(code="pl", name="Poland"),
+    Option(code="se", name="Sweden"),
+    Option(code="tr", name="Turkey"),
+    Option(code="tw", name="Taiwan"),
+    Option(code="ua", name="Ukraine"),
+    Option(code="us", name="United States")
+)
+LANGUAGES = (
+    Option(code=OPTION_SKIP, name="All languages"),
+    Option(code="ar", name="Arabic"),
+    Option(code="de", name="German"),
+    Option(code="en", name="English"),
+    Option(code="es", name="Spanish"),
+    Option(code="fr", name="French"),
+    Option(code="he", name="Hebrew"),
+    Option(code="it", name="Italian"),
+    Option(code="nl", name="Dutch"),
+    Option(code="no", name="Norwegian"),
+    Option(code="pt", name="Portuguese"),
+    Option(code="ru", name="Russian", blocked=True),
+    Option(code="sv", name="Swedish"),
+    Option(code="ud", name="Urdu"),
+    Option(code="zh", name="Chinese"),
+)
 
 # else
-DATA_RANGE: dict[str | int, str] = {
-    "not": "Search all dates",
-    1: "Last 2 day",
-    2: "Last week",
-    3: "last 30 days",
-    4: "Custom date range"
-    }
-DATA_RANGE_LIST = list(DATA_RANGE.items())
-BLOCKED: list[str] = ["Russian"]
+DATE_RANGE_CUSTOM = "custom"
+
+DATA_RANGES = (
+    Option(code=OPTION_SKIP, name="Search all dates"),
+    Option(code="2d", name="Last 2 days"),
+    Option(code="1w", name="Last week"),
+    Option(code="30d", name="Last 30 days"),
+    Option(code=DATE_RANGE_CUSTOM, name="Custom date range"),
+)
+TIME_RANGES = {
+    "2d": timedelta(days=2),
+    "1w": timedelta(weeks=1),
+    "30d": timedelta(days=30),
+}
 
 FIELDNAMES: list[str] = [
     "source_id", "source_name", "author", "published_at", "category", 
@@ -93,3 +100,7 @@ MIN_REQUIRED_PAGESIZE: dict[int, int] = {
 }
 
 EDIT_FROM = "e"
+CMD_PREV = "p"
+CMD_NEXT = "n"
+CMD_SAVE = "s"
+CMD_BACK = "b"

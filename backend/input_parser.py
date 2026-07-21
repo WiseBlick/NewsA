@@ -4,6 +4,7 @@ from datetime import datetime
 import config
 from cli import error
 from models import QueryParams
+from models import Option
 
 
 class InputParser():
@@ -48,45 +49,41 @@ class InputParser():
         )
         return choice
     
-    def sorted_by(self, user_input: str) -> str:
+    def sorted_by(self, user_input: str) -> Option:
         """Check if sorted_by choice is valid"""
-        max_range = len(config.SORTED_BY) - 1
         choice_index = self.validate_choice(
-            user_input, 0, max_range
+            user_input, 0, len(config.SORTED_BY) - 1
         )
-        chosen_key = config.SORTED_BY_LIST[choice_index]
+        chosen_key = config.SORTED_BY[choice_index]
         return chosen_key
     
-    def country(self, user_input: str) -> tuple[str, str]:
+    def country(self, user_input: str) -> Option:
         """
         Validate user's country choice, check if blocked, 
         and return country data.
         """
-        max_range = len(config.COUNTRIES) - 1
         choice_index = self.validate_choice(
-            user_input, 0, max_range
+            user_input, 0, len(config.COUNTRIES) - 1
         )
-        country_data = config.COUNTRIES_LIST[choice_index]
-        self.check_blocked(country_data[1], "country")
+        country_data = config.COUNTRIES[choice_index]
+        self.check_blocked(country_data, "country")
         return country_data
     
-    def language(self, user_input: str) -> tuple[str, str]:
+    def language(self, user_input: str) -> Option:
         """Check if language choice is valid"""
-        max_range = len(config.LANGUAGES) - 1
         choice_index = self.validate_choice(
-            user_input, 0, max_range
+            user_input, 0, len(config.LANGUAGES) - 1
         )
-        language_data = config.LANGUAGES_LIST[choice_index]
-        self.check_blocked(language_data[1], "language")
+        language_data = config.LANGUAGES[choice_index]
+        self.check_blocked(language_data, "language")
         return language_data
     
     def date_range(self, user_input: str) -> tuple[str | int, str]:
         """Validate date range option"""
-        max_range = len(config.DATA_RANGE) - 1
         choice_index = self.validate_choice(
-            user_input, 0, max_range
+            user_input, 0, len(config.DATA_RANGES) - 1
         )
-        return config.DATA_RANGE_LIST[choice_index]
+        return config.DATA_RANGES[choice_index]
     
     def date_from(self, user_input: str) -> str:
         """Validate and parse the 'from' date."""
@@ -131,10 +128,10 @@ class InputParser():
         )
         return choice
     
-    def check_blocked(self, option: str, parameter_name: str) -> None:
+    def check_blocked(self, option: Option, parameter_name: str) -> None:
         """Check if country is blocked"""
-        if "[BLOCKED]" in option:
-            raise error.BlockedError(option, parameter_name)
+        if option.blocked:
+            raise error.BlockedError(option.name, parameter_name)
         return
 
     def navigation(
@@ -143,11 +140,11 @@ class InputParser():
               next_page: bool
     ) -> str:
 
-        if user_input == "p" and prev_page:
+        if user_input == config.CMD_PREV and prev_page:
             return user_input
-        elif user_input == "n" and next_page:
+        elif user_input == config.CMD_NEXT and next_page:
             return user_input
-        elif user_input == "q" or user_input == "s":
+        elif user_input == config.CMD_BACK or user_input == config.CMD_SAVE:
             return user_input
         else:
             raise error.InvalidOptionError

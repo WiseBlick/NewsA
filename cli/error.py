@@ -19,8 +19,13 @@ class InvalidDateFormatError(ValidationError):
     default_message = "Please enter the date in the correct format."
 
 class InvalidDateRangeError(ValidationError):
-    """Raised when the date is outside the allowed range"""
-    default_message = "The 'From' date must be yesterday or earlier."
+    """
+    Raised when the provided date is not valid or outside the allowed range.
+    """
+    default_message = (
+        "Invalid date. Please use the required format (YYYY-MM-DD)."
+    )
+
 
 class InvalidOptionError(ValidationError):
     default_message = "Invalid option selected."

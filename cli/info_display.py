@@ -1,5 +1,7 @@
 import config
 from datetime import date
+from models import Option
+
 
 class InfoDisplay():
 
@@ -32,15 +34,21 @@ class InfoDisplay():
     def sorted_by(self) -> None:
         """Display available sorting options for news."""
         print("\n=== Choose a sorting option ===")
-        for i, (key, option) in enumerate(config.SORTED_BY_LIST):
-            print(f"[{i}] --- {option}")
+        print("Note:")
+        print(" • Relevancy may not return all news")
+        print(" • Popularity may not find any news")
+        for i, option in enumerate(config.SORTED_BY):
+            print(f"[{i}] --- {option.name}")
         print()
 
     def countries(self) -> None:
         """Display numbered list of available countries in columns."""
         print("\n=== Choose from possible countries ===")
-        for i, (key, country) in enumerate(config.COUNTRIES_LIST):
-            formatted = f"[{i}] - {country.capitalize()}".ljust(30)
+        for i, country in enumerate(config.COUNTRIES):
+            formatted = (
+                f"[{i}] - {country.name.capitalize()} "
+                f"{'[BLOCKED]' if country.blocked else ''}".ljust(30)
+            )
             print(formatted, end="")
             if i % 3 == 0:
                 print()
@@ -49,8 +57,11 @@ class InfoDisplay():
     def languages(self) -> None:
         """Display numbered list of available languages in columns."""
         print("\n=== Choose from possible languages ===")
-        for i, (key, language) in enumerate(config.LANGUAGES_LIST):
-            formatted = f"[{i}] - {language.capitalize()}".ljust(25)
+        for i, language in enumerate(config.LANGUAGES):
+            formatted = (
+                f"[{i}] - {language.name.capitalize()} "
+                f"{'[BLOCKED]' if language.blocked else ''}".ljust(30)
+            )
             print(formatted, end="")
             if i % 3 == 0:
                 print()
@@ -59,15 +70,16 @@ class InfoDisplay():
     def date_range(self) -> None:
         """Display menu for selecting a time period"""
         print("\nChoose the time period you need:")
-        for i, (key, data_range) in enumerate(config.DATA_RANGE_LIST):
-            print(f"[{i}] - {data_range}")
+        for i, data_ranges in enumerate(config.DATA_RANGES):
+            print(f"[{i}] - {data_ranges.name}")
         print()
 
     def date_from(self) -> None:
         """Display instructions for entering the start ('From') date."""
         print("\nEnter the start date (From) for the news search:")
-        print(f"Use the format: {date.today()}")
-        print(f"The date must be yesterday or any earlier date (not today).")
+        print(f"Use the format: {date.today()} (YYYY-MM-DD)")
+        print("The date must be yesterday or any earlier date.")
+        print("News is available for the last 30 days.")
 
     def date_to(self) -> None:
         """Display instructions for entering the end ('To') date."""
@@ -77,7 +89,7 @@ class InfoDisplay():
             "The 'To' date must be today or any earlier date, "
             "but not earlier than the 'From' date.\n"
         )
-        print("[e] Edit 'from' date\n")
+        print(f"[{config.EDIT_FROM}] Edit 'from' date\n")
 
     def confirm_delete_news(self) -> None:
         """Display menu for deleting or exporting saved news."""
@@ -136,7 +148,7 @@ class InfoDisplay():
         """Display information about project"""
         print(
             "\nNewsA CLI\n"
-            "Version: 1.0.0\n"
+            "Version: 0.5.0\n"
 
             "Author: Volodymyr Mohnyuk\n"
 
@@ -144,28 +156,28 @@ class InfoDisplay():
             "news using NewsAPI.\n"
 
             "Features:\n"
-            "• Search news\n"
-            "• Save articles\n"
-            "• Export to CSV and JSON\n"
-            "• Integration with NewsAPI\n"
-            "• News buffering system\n"
-            "• Pagination support\n"
-            "• Keyword search\n"
-            "• Filtering by parameters\n"
-            "• Handling NewsAPI limitations (fewer results than requested)\n"
-            "• Multiple news scenarios\n"
-            "• SQLite integration\n"
-            "• Translation of news to Ukrainian\n"
+            " • Search news\n"
+            " • Save articles\n"
+            " • Export to CSV and JSON\n"
+            " • Integration with NewsAPI\n"
+            " • News buffering system\n"
+            " • Pagination support\n"
+            " • Keyword search\n"
+            " • Filtering by parameters\n"
+            " • Handling NewsAPI limitations (fewer results than requested)\n"
+            " • Multiple news scenarios\n"
+            " • SQLite integration\n"
+            " • Translation of news to Ukrainian\n"
         )
     
     def navigation(self, prev_page: bool, next_page: bool) -> None:
         print()
         print("===== Choose option =====")
         if prev_page:
-            print(f"[p] Previous page")
+            print(f"[{config.CMD_PREV}] Previous page")
         if next_page:
-            print(f"[n] Next page")
+            print(f"[{config.CMD_NEXT}] Next page")
         print()
-        print("[s] Save articles")
-        print("[q] Back to main menu")
+        print(f"[{config.CMD_SAVE}] Save articles")
+        print(f"[{config.CMD_BACK}] Back to main menu")
         print()
