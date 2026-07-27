@@ -1,5 +1,5 @@
 from typing import NotRequired
-from typing import TypedDict
+from typing import TypedDict, Literal
 
 class DailyStats(TypedDict):
     query_count: int
@@ -7,7 +7,7 @@ class DailyStats(TypedDict):
     chars_count: int
 
 class QueryParams(TypedDict):
-    endpoint: str
+    endpoint: Literal["everything", "top-headlines"]
 
     category: NotRequired[str]
     q: NotRequired[str]

@@ -86,7 +86,7 @@ def test_pagesize_returns_integer(parser):
 def test_sorted_by_returns_list(parser):
     user_input = "1"
     result = parser.sorted_by(user_input)
-    assert result == config.SORTED_BY_LIST[1]
+    assert result == config.SORTED_BY[1]
 
 # test country
 
@@ -108,7 +108,7 @@ def test_language_returns_list(parser):
 def test_date_range_returns_list(parser):
     user_input = "1"
     result = parser.date_range(user_input)
-    assert result == config.DATA_RANGE_LIST[1]
+    assert result == config.DATA_RANGES[1]
 
 # test date_from
 

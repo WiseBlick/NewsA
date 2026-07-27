@@ -43,6 +43,9 @@ class WrongRangeError(ValidationError):
         super().__init__(f"Please enter a number between {start} and {end}")
   
 
+class InvalidEndpointError(CustomBaseError):
+    def __init__(self, endpoint):
+            super().__init__(f"Endpoint is required. You give {endpoint}.")
 
 class LimitQueryError(CustomBaseError):
     """Raised when the request limit is exceeded."""

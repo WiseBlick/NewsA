@@ -101,7 +101,7 @@ class CliApp:
         print(separator)
         print(
             f"Current page: {self.service.current_page} / "
-            f"{self.service.total_pages}"
+            f"{self.service.total_pages_in_buffer}"
         )
         print(separator)
         print(
@@ -146,6 +146,13 @@ class CliApp:
         """
         Main loop: display menu, prompt user input, and run selected scenario.
         """
+        errors = config.validate_settings()
+
+        if errors:
+            for error in errors:
+                print(error)
+
+            return
         scenarios = {
             "1": ("Random news", self.run_random_news_scenario),
             "2": ("Top news by category", self.run_top_news),
@@ -189,14 +196,18 @@ class CliApp:
         
     def run_random_news_scenario(self) -> None:
         """Run scenario for fetching and displaying random news articles."""
-        all_news = self.service.fetch_random_news()
+        try:
+            self.service.check_usage_limits()
+        except error.LimitQueryError as e:
+            logging.warning(e)
+            print(e)
+            return
+        news = self.service.fetch_random_news()
         logging.info("Completed fetch_random_news method.")
-        for news in all_news:
-            news = self.service.normalize_articles(news, news["category"])
-            self.display_news(news, display_stats=False)
+        self.display_news(news, display_stats=False)
         logging.info(
             "Normalized and displayed %s articles.",
-            len(all_news)
+            len(news)
         ) 
 
     def run_top_news(self) -> None:
@@ -216,13 +227,17 @@ class CliApp:
             "pageSize": pagesize,
             "country": country
         }
-        self.service.create_query(**query_options)
+        try:
+            self.service.create_query(**query_options)
+        except ValueError as e:
+            print(e)
+            logging.warning(e)
         logging.info(
             "Query created successfully with options: %s",
             query_options
         )
         self.navigate_news_pages()
-    
+
     def run_keyword_top_news(self) -> None:
         """Run scenario for fetching top news by keyword."""
         try:
@@ -271,7 +286,7 @@ class CliApp:
             "date_range_selection": from_to
         }
         if from_to == config.DATE_RANGE_CUSTOM:
-            query_options = self.interface.ask_date_from_and_to(query_options)
+            query_options = self.ask_date_from_and_to(query_options)
 
         self.service.create_query(**query_options)
         logging.info(
@@ -285,7 +300,7 @@ class CliApp:
         Display saved news from the database 
         and provide options to delete or export them.
         """
-        news = self.service.get_news_from_db()
+        news = self.service.load_news_from_db()
         if not news:
             print("No saved news found in the database.")
             logging.info("No saved news found.")
@@ -323,7 +338,7 @@ class CliApp:
             "date_range_selection": from_to,
         }
         if from_to == config.DATE_RANGE_CUSTOM:
-            query_options = self.interface.ask_date_from_and_to(query_options)
+            query_options = self.ask_date_from_and_to(query_options)
             
         self.service.create_query(**query_options)
         logging.info(
@@ -350,8 +365,8 @@ class CliApp:
             date_to = self.interface.ask_date_to(date_from)
             if date_to == config.EDIT_FROM:
                 continue
-            query_options["from"] = self.service.format_date(date_from)
-            query_options["to"] = self.service.format_date(date_from)
+            query_options["from_date"] = self.service.format_date(date_from)
+            query_options["to_date"] = self.service.format_date(date_from)
             return query_options
         
 if __name__ == "__main__":

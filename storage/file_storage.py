@@ -16,8 +16,19 @@ class FileStorage:
 
     def __init__(self):
         self.daily_stats: DailyStats = {}
+        self.save_daily_stats_count("query_count", 0, save=False)
 
-    def export_to_json(self, news: list[NewsArticle], filename: str | None = None
+    def is_full_limit_query(self) -> int:
+        return self.daily_stats.get("query_count", 0) >= config.LIMIT_QUERY
+
+    def is_full_limit_translator(self) -> int:
+        return (
+            self.daily_stats.get("chars_count", 0) 
+            >= config.LIMIT_TRANSLATOR
+        )
+        
+    def export_to_json(
+            self, news: list[NewsArticle], filename: str | None = None
     ) -> None:
         """
         Export news data into a JSON file, using default or custom filename.
@@ -74,7 +85,7 @@ class FileStorage:
             except json.JSONDecodeError:
                 return {}
 
-    def save_daily_stats_count(self, stats_name: str, count: int) -> bool:
+    def save_daily_stats_count(self, stats_name: str, count: int, save=True) -> bool:
         """Save daily statistics count into stats file."""
 
         path: str | Path = config.FILE_DAILY_STATS
@@ -83,7 +94,8 @@ class FileStorage:
         
         log_label = stats_name.capitalize().replace("_", " ")
         self.daily_stats = daily_stats
-
+        if not save:
+            return True
         return self.save_to_json_file(
                     path, daily_stats, 
                     f"{log_label} saved (total="
