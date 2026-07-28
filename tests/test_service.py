@@ -1,12 +1,11 @@
 import pytest
 from unittest.mock import Mock, ANY, call, patch
-from datetime import datetime, timedelta
+from datetime import datetime
 import random
 
 import config
 from cli import error
 from backend.service import NewsService
-from models import Option
 
 @pytest.fixture
 def service():

@@ -1,9 +1,6 @@
 import requests
-import logging
 from typing import Any
 
-
-import config
 from models import QueryParams
 from cli import error
 
@@ -24,18 +21,35 @@ class NewsAPI():
         """
         Fetch news data from NewsAPI using custom parameters.
         """
-        api_params = self._convert_to_api_params(query_params)
+        api_params = self._convert_to_api_params_keys(query_params)
         try:
             response = requests.get(
-                url, params=api_params, timeout=15
+                url,
+                params=api_params,
+                timeout=15
             )
-            response.raise_for_status()
-            response_data = response.json()
-        except requests.exceptions.RequestException as e:
+        except (
+            requests.exceptions.Timeout,
+            requests.exceptions.ConnectionError,
+        ) as e:
             raise error.NetworkError(str(e)) from e
+
+
+        try:
+            response.raise_for_status()
+        except requests.exceptions.HTTPError as e:
+            raise error.APIError(str(e)) from e
+
+
+        try:
+            response_data = response.json()
+        except requests.exceptions.JSONDecodeError as e:
+            raise error.ResponseFormatError(
+                "Invalid JSON response"
+            ) from e
         return response_data
 
-    def _convert_to_api_params(
+    def _convert_to_api_params_keys(
             self, query_params: QueryParams
     ) -> dict[str, Any]:
         api_params = {}

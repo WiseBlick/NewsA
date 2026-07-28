@@ -90,6 +90,20 @@ class NetworkError(ResponseError):
         self.details = reason
         super().__init__("Failed to fetch response from NewsAPI")
 
+class APIError(ResponseError):
+    """Raised when NewsAPI returns an error response."""
+    def __init__(self, reason: str):
+        self.details = reason
+        super().__init__("NewsAPI request failed.")
+
+class ResponseFormatError(ResponseError):
+    """
+    Raised when NewsAPI returns a response in an unexpected or invalid format.
+    """
+    def __init__(self, reason: str):
+        self.details = reason
+        super().__init__("Invalid response format from NewsAPI.")
+
 class TotalResultsError(ResponseError):
     """
     Raised when NewsAPI returns a valid response
@@ -108,3 +122,10 @@ class InvalidResponseError(ResponseError):
     def __init__(self, news):
         self.details = news
         super().__init__("We couldn’t find any news for your query.")
+
+class TranslationError(CustomBaseError):
+    """Raised when translation service fails unexpectedly."""
+    def __init__(self, details: str):
+        self.details = details
+        super().__init__("Unexpected translation failure")
+        

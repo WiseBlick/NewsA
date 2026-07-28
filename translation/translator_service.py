@@ -1,7 +1,9 @@
 import logging
+import requests
 from deep_translator import MyMemoryTranslator
 
 import config
+from cli import error
 from models import NewsArticle
 
 
@@ -39,17 +41,20 @@ class TranslatorService:
 
             try:
                 translated_values = self.translator.translate_batch(values)
-                logging.info(
-                    "Translated %s values for key '%s'.",
-                    len(values),
-                    key
-                )
-            except Exception as e:
-                logging.error(
-                    "Translation failed! Returning original text. Error: %s",
+
+            except requests.exceptions.RequestException as e:
+                logging.warning(
+                    "Translation request failed: %s",
                     e
                 )
-                translated_values = values
+                return news, 0
+
+            except Exception as e:
+                logging.exception(
+                    "Unexpected translation error"
+                )
+                raise error.TranslationError(str(e)) from e
+            
             for article, translated in zip(news, translated_values):
                 setattr(article, key, translated)
 

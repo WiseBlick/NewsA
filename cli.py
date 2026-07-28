@@ -40,7 +40,14 @@ class CliApp:
                         e.status, e.code, e.api_message,
                     )
                 else:
-                    logging.warning("e. Response: %s", e.details)
+                    logging.warning(
+                        "Translation error: %s",
+                        e.details
+                    )
+                print(e)
+                return
+            except error.TranslationError as e:
+                logging.warning("e. Response: %s", e.details)
                 print(e)
                 return
             
