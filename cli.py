@@ -361,7 +361,14 @@ class CliApp:
             choice, 
             self.service.total_results
         )
-        self.service.execute_news_action(choice, news)
+        try:
+            self.service.execute_news_action(choice, news)
+        except error.ExportError as e:
+            print(e)
+            logging.warning(
+                "Failed to export news to CSV: %s",
+                e
+            )
         print(message)
         logging.info(log_message)
         return

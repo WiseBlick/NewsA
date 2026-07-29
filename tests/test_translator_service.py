@@ -1,8 +1,8 @@
 import pytest
 import requests
-from unittest.mock import Mock, call, patch
+from unittest.mock import Mock, call
 
-import config
+
 from models import NewsArticle
 from cli import error
 from translation.translator_service import TranslatorService
@@ -18,7 +18,7 @@ def test_translate_by_key_return_translated_title(trans):
         source_name="a",
         category="health",
         title="title",
-        url="htttp",
+        url="http",
         description="description"
     )]
     trans.translator.translate_batch = Mock(return_value=["заголовок"])
@@ -33,7 +33,7 @@ def test_translate_by_key_return_translated_title_and_description(trans):
         source_name="a",
         category="health",
         title="title",
-        url="htttp",
+        url="http",
         description="description"
     )]
     trans.translator.translate_batch = Mock(return_value=["заголовок", "опис"])
@@ -55,7 +55,7 @@ def test_translate_by_key_raise_translation_error_on_unexpected_error(trans):
         source_name="a",
         category="health",
         title="title",
-        url="htttp",
+        url="http",
         description="description"
     )]
     trans.translator.translate_batch = Mock(
@@ -69,7 +69,7 @@ def test_translate_by_key_translate_batch_return_timeout_error(trans):
         source_name="a",
         category="health",
         title="title",
-        url="htttp",
+        url="http",
         description="description"
     )]
     trans.translator.translate_batch = Mock(
