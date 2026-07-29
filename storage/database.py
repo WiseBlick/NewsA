@@ -69,9 +69,13 @@ class NewsStorage:
                     article.image_url, self.created_at
                 ))
                 news_summary["added_news"] += 1
-            except Exception as e:
+            except sqlite3.Error as e:
                 news_summary["skipped_news"] += 1
-                logging.warning("Error when save: %s", e)
+                logging.warning(
+                    "Failed to save article '%s': %s",
+                    article.title,
+                    e
+                )
         self.conn.commit()
         
         return news_summary
@@ -110,12 +114,15 @@ class NewsStorage:
 
         try:
             self.cursor.execute("DELETE FROM saved_news")
+            self.cursor.execute(
+                "DELETE FROM sqlite_sequence WHERE name='saved_news'"
+            )
+            self.conn.commit()
             self.cursor.execute("VACUUM")
-            self.cursor.execute("DELETE FROM sqlite_sequence WHERE name='saved_news'")
             self.conn.commit()
             logging.info("All saved news deleted and AUTOINCREMENT reset.")
             return
-        except Exception as e:
+        except sqlite3.Error as e:
             logging.warning("Error deleting saved news: %s", e)
             return
     
