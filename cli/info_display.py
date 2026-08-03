@@ -91,7 +91,7 @@ class InfoDisplay():
         )
         print(f"[{config.EDIT_FROM}] Edit 'from' date\n")
 
-    def confirm_delete_news(self) -> None:
+    def all_actions(self) -> None:
         """Display menu for deleting or exporting saved news."""
         print("\n=== Manage saved news ===")
         print("[1] Delete all saved news")

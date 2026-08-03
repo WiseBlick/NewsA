@@ -133,4 +133,4 @@ class ExportError(CustomBaseError):
     """Raised when try to export in file"""
     def __init__(self, details: str):
             self.details = details
-            super().__init__("Unexpected export failure")
+            super().__init__("Failed to export data")

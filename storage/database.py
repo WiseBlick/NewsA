@@ -112,18 +112,14 @@ class NewsStorage:
         and reset AUTOINCREMENT counter.
         """
 
-        try:
-            self.cursor.execute("DELETE FROM saved_news")
-            self.cursor.execute(
-                "DELETE FROM sqlite_sequence WHERE name='saved_news'"
-            )
-            self.conn.commit()
-            self.cursor.execute("VACUUM")
-            self.conn.commit()
-            logging.info("All saved news deleted and AUTOINCREMENT reset.")
-            return
-        except sqlite3.Error as e:
-            logging.warning("Error deleting saved news: %s", e)
-            return
+        self.cursor.execute("DELETE FROM saved_news")
+        self.cursor.execute(
+            "DELETE FROM sqlite_sequence WHERE name='saved_news'"
+        )
+        self.conn.commit()
+        self.cursor.execute("VACUUM")
+        self.conn.commit()
+        logging.info("All saved news deleted and AUTOINCREMENT reset.")
+        return
     
        

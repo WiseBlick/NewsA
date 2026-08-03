@@ -59,12 +59,12 @@ class FileStorage:
         articles_dict = [asdict(article) for article in news]
         path = file_name or config.JSON_EXPORT_FILE_NAME
 
-        self.save_to_json_file(
+        if not self.save_to_json_file(
             path, articles_dict, 
             "News is save in file",
             "Error: Failed to save news in file"
-        )
-
+        ):
+            raise error.ExportError("Export in json file failed")
     
     def get_data_from_file(
             self, file_name: str | None = None

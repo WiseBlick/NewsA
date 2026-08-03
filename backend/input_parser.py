@@ -3,7 +3,6 @@ from datetime import datetime
 
 import config
 from cli import error
-from models import QueryParams
 from models import Option
 
 
@@ -85,7 +84,7 @@ class InputParser():
         )
         return config.DATA_RANGES[choice_index]
     
-    def date_from(self, user_input: str) -> str:
+    def date_from(self, user_input: str) -> datetime:
         """Validate and parse the 'from' date."""
         formatted_date = self.parse_iso_date(user_input)
         if formatted_date.date() >= datetime.today().date():
@@ -99,7 +98,7 @@ class InputParser():
             return config.EDIT_FROM
         return self.date_to(user_input, date_from)
     
-    def date_to(self, user_input: str, date_from: str) -> datetime | str:
+    def date_to(self, user_input: str, date_from: str) -> datetime:
         """Return parsed date if valid, else False"""
         formatted_date = self.parse_iso_date(user_input)
         if formatted_date < date_from:
@@ -114,7 +113,7 @@ class InputParser():
         except (ValueError, TypeError):
             raise error.InvalidDateFormatError()
     
-    def delete_news(self, user_input: str) -> int:
+    def choice_action(self, user_input: str) -> int:
         """Validate delete option (1 or 4)"""
         choice = self.validate_choice(
             user_input, 1, 4

@@ -131,6 +131,13 @@ def test_export_to_json_with_file_name(file_storage, sample_news):
     assert args[0] == "filename"
     assert args[1][0]["title"] == "title"
 
+def test_export_to_json_raise_export_error(file_storage, sample_news):
+    file_storage.save_to_json_file = Mock(
+        side_effect=error.ExportError("Export failed!")
+    )
+    with pytest.raises(error.ExportError):
+        file_storage.export_to_json(sample_news, "filename")
+
 # test get_data_from_file
 
 def test_get_data_from_file_no_such_file(
@@ -184,8 +191,13 @@ def test_get_data_from_file_return_empty_dict_if_error(
 # test save_daily_stats_count
 
 def test_save_daily_stats_count_saves_by_default(
-    file_storage, sample_daily_stats
+    file_storage
 ):
+    sample_daily_stats = {
+            "query_count": 56,
+            "date": "2026-07-28",
+            "chars_count": 0
+        }
     file_storage.get_data_from_file = Mock(return_value=sample_daily_stats)
     file_storage.update_daily_stat = Mock(return_value=sample_daily_stats)
     file_storage.save_to_json_file = Mock(return_value=True)

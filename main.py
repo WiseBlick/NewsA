@@ -1,12 +1,13 @@
 __version__ = "0.5.0"
 import sys
 import logging
+import sqlite3
 
 import config
 from models import NewsArticle
 from backend.service import NewsService
 from cli import error
-
+from typing import Callable
 from models import QueryParams
 from cli.interface import Interface
 from cli.info_display import InfoDisplay
@@ -65,13 +66,13 @@ class CliApp:
     def _handle_save_news(self) -> None:
         """Save news to database and log results."""
         news_summary = self.service.save_news_to_db()
-        print(f"Successfully saved news: {news_summary['added_news']}")
+        print(f"Successfully saved news: {news_summary.get('added_news')}")
 
         if news_summary["skipped_news"] > 0:
-            print(f"Skipped news: {news_summary['skipped_news']}")
+            print(f"Skipped news: {news_summary.get('skipped_news')}")
         logging.info("Saved: %s; Skipped: %s",
-            news_summary["added_news"],
-            news_summary['skipped_news']
+            news_summary.get('added_news'),
+            news_summary.get('skipped_news')
         )
 
     def display_news(
@@ -158,18 +159,7 @@ class CliApp:
         if errors:
             for error in errors:
                 print(error)
-
             return
-        scenarios = {
-            "1": ("Random news", self.run_random_news_scenario),
-            "2": ("Top news by category", self.run_top_news),
-            "3": ("Top news by keyword", self.run_keyword_top_news),
-            "4": ("All news by keyword", self.run_everything_news),
-            "5": ("Translated top news", self.run_translated_top_news),
-            "6": ("Saved news", self.show_news_from_db),
-            "7": ("About project", self.display.about_project),
-            "8": ("Version", self.version)
-        }
 
         while True:
             self.display_menu()
@@ -178,7 +168,7 @@ class CliApp:
             if input_command == "0":
                 break
 
-            scenario = scenarios.get(input_command)
+            scenario = self.get_scenarios(input_command)
             if scenario:
                 name, func = scenario
                 logging.info(
@@ -196,7 +186,21 @@ class CliApp:
                 print(
                     "❌ Invalid choice. Please enter a valid scenario number."
                 )
-    
+
+    def get_scenarios(self, input_command: str) -> tuple[str, Callable] | None:
+
+        scenarios = {
+                    "1": ("Random news", self.run_random_news_scenario),
+                    "2": ("Top news by category", self.run_top_news),
+                    "3": ("Top news by keyword", self.run_keyword_top_news),
+                    "4": ("All news by keyword", self.run_everything_news),
+                    "5": ("Translated top news", self.run_translated_top_news),
+                    "6": ("Saved news", self.show_news_from_db),
+                    "7": ("About project", self.display.about_project),
+                    "8": ("Version", self.version)
+                }
+        return scenarios.get(input_command)
+
     def version(self):
         """Show version of project"""
         print(f"\nVersion: {__version__}\n")
@@ -320,8 +324,8 @@ class CliApp:
         )
         
         choice = self.interface.ask_news_action()
-        if choice == config.DATE_RANGE_CUSTOM:
-         return
+        if choice == 4:
+            return
         self.handle_news_action(choice, news)
     
     def run_translated_top_news(self) -> None:
@@ -363,14 +367,18 @@ class CliApp:
         )
         try:
             self.service.execute_news_action(choice, news)
+            print(message)
+            logging.info(log_message)
+            return
         except error.ExportError as e:
-            print(e)
+            print(str(e))
             logging.warning(
-                "Failed to export news to CSV: %s",
-                e
+                "Failed to export news in file: %s",
+                e.details
             )
-        print(message)
-        logging.info(log_message)
+        except sqlite3.Error as e:
+            print("Failed to delete all saved news")
+            logging.warning("Error deleting saved news: %s", e)
         return
     
     def ask_date_from_and_to(self, query_options: QueryParams) -> QueryParams:
@@ -380,7 +388,7 @@ class CliApp:
             if date_to == config.EDIT_FROM:
                 continue
             query_options["from_date"] = self.service.format_date(date_from)
-            query_options["to_date"] = self.service.format_date(date_from)
+            query_options["to_date"] = self.service.format_date(date_to)
             return query_options
         
 if __name__ == "__main__":

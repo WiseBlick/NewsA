@@ -1,4 +1,4 @@
-import logging
+from datetime import datetime
 from typing import Any, Callable
 
 
@@ -110,7 +110,7 @@ class Interface:
             )
         return date_from
     
-    def ask_date_to(self, date_from) -> str:
+    def ask_date_to(self, date_from) -> datetime | str:
         """Prompt the user to enter a valid 'to' date for the news search"""
         self.display.date_to()
         date_to = self.ask_and_validate(
@@ -136,10 +136,10 @@ class Interface:
     
     def ask_news_action(self) -> int:
         """Asks the user whether to delete all news?"""
-        self.display.confirm_delete_news()
+        self.display.all_actions()
         choice = self.ask_and_validate(
             "Enter your answer: ",
-            self.parser.delete_news
+            self.parser.choice_action
             )
         return choice
 

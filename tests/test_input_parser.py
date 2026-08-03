@@ -164,11 +164,11 @@ def test_parse_iso_date_format_no_characters(parser):
     with pytest.raises(error.InvalidDateFormatError):
         parser.parse_iso_date(user_input)
 
-# test delete_news
+# test choice_action
 
-def test_delete_news_returns_integer(parser):
+def test_choice_action_returns_integer(parser):
     user_input = "1"
-    result = parser.delete_news(user_input)
+    result = parser.choice_action(user_input)
     assert result == 1
 
 # test translate
