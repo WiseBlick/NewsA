@@ -5,9 +5,15 @@ from datetime import datetime
 from storage.database import NewsStorage
 from models import NewsArticle
 
+
+
 @pytest.fixture
 def db(tmp_path):
-    return NewsStorage(tmp_path / "news.db")
+    db = NewsStorage(tmp_path / "news.db")
+
+    yield db
+
+    db.close()
 
 @pytest.fixture
 def sample_news():
@@ -29,7 +35,7 @@ def sample_news():
 
 def test_news_storage_create_connection(tmp_path):
     db_path = tmp_path / "news.db"
-
+    
     storage = NewsStorage(str(db_path))
 
     assert storage.conn is not None
@@ -39,6 +45,7 @@ def test_news_storage_create_connection(tmp_path):
         storage.created_at,
         "%Y-%m-%d %H:%M:%S"
     )
+    storage.close()
 
 # test create_table
 

@@ -451,3 +451,4 @@ class NewsService:
         )
         self.language = language
         return
+        

@@ -15,7 +15,11 @@ from main import CliApp
 
 @pytest.fixture
 def cli():
-    return CliApp()
+    cli = CliApp()
+
+    yield cli
+
+    cli.service.db.close()
 
 @pytest.fixture
 def sample_news():

@@ -2,7 +2,6 @@ import sqlite3
 import logging
 from datetime import datetime
 from pathlib import Path
-from typing import Any
 
 from models import NewsArticle
 
@@ -122,4 +121,7 @@ class NewsStorage:
         logging.info("All saved news deleted and AUTOINCREMENT reset.")
         return
     
-       
+    def close(self) -> None:
+        """Close database connection."""
+        self.cursor.close()
+        self.conn.close()

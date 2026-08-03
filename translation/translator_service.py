@@ -37,9 +37,9 @@ class TranslatorService:
                 getattr(article, key, "") or "" 
                 for article in news
             ]
-            chars_count += sum(len(v) for v in values)
-
             try:
+                chars_count += sum(len(v) for v in values)
+
                 translated_values = self.translator.translate_batch(values)
 
             except requests.exceptions.RequestException as e:
@@ -48,7 +48,12 @@ class TranslatorService:
                     e
                 )
                 return news, 0
-
+            except (TypeError, ValueError) as e:
+                logging.warning(
+                    "Invalid translation data: %s",
+                    e
+                )
+                return news, 0
             except Exception as e:
                 logging.exception(
                     "Unexpected translation error"

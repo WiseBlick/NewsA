@@ -9,7 +9,11 @@ from backend.service import NewsService
 
 @pytest.fixture
 def service():
-    return NewsService()
+    service = NewsService()
+    
+    yield service
+
+    service.db.close()
 
 # test check_usage_limits
 

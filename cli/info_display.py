@@ -1,6 +1,5 @@
 import config
 from datetime import date
-from models import Option
 
 
 class InfoDisplay():
@@ -137,12 +136,12 @@ class InfoDisplay():
             2: "Saved news exported to CSV file.",
             3: "Saved news exported to JSON file."
         }
-        loggin_dict = {
+        logging_dict = {
             1: ("Deleted %s saved news from database.", news_len),
             2: ("Exported %s news, in CSV file", news_len),
             3: ("Exported %s saved news to CSV file.", news_len)
         }
-        return message_dict[choice], loggin_dict[choice]
+        return message_dict[choice], logging_dict[choice]
     
     def about_project(self) -> None:
         """Display information about project"""
