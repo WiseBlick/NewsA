@@ -1,10 +1,12 @@
-import pytest
 from datetime import datetime, timedelta
 
+import pytest
+
 import config
-from cli import error
 from backend.input_parser import InputParser
+from cli import error
 from models import Option
+
 
 @pytest.fixture
 def parser():
@@ -67,7 +69,7 @@ def test_clean_query_returns_removes_space(parser):
 def test_clean_query_raises_empty_keyword(parser):
     user_input = ""
     with pytest.raises(error.EmptyKeywordError):
-        result = parser.clean_query(user_input)
+        parser.clean_query(user_input)
 
 def test_clean_query_when_special_characters(parser):
     user_input = "$#% ^#"

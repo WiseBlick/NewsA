@@ -1,15 +1,16 @@
-import logging
-import json
 import csv
-from cli import error
+import json
+import logging
+from dataclasses import asdict
 from datetime import date
 from pathlib import Path
 from typing import Any
-from dataclasses import asdict
 
 import config
-from models import NewsArticle
-from models import DailyStats
+from cli import error
+from models import DailyStats, NewsArticle
+
+logger = logging.getLogger(__name__)
 
 
 class FileStorage:
@@ -44,10 +45,10 @@ class FileStorage:
             
                 with open(path, "w", encoding="utf-8") as f:
                     json.dump(data, f, indent=2, ensure_ascii=False)
-                logging.info(message_log_success)
+                logger.info(message_log_success)
                 return True
             except (OSError, TypeError) as e:
-                logging.warning("%s: %s", message_log_error, e)
+                logger.warning("%s: %s", message_log_error, e)
                 return False
             
     def export_to_json(

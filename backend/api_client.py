@@ -1,11 +1,12 @@
-import requests
 from typing import Any
 
-from models import QueryParams
+import requests
+
 from cli import error
+from models import QueryParams
 
 
-class NewsAPI():
+class NewsAPI:
     """
     Wrapper class for interacting with NewsAPI.
 

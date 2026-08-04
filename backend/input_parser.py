@@ -6,7 +6,7 @@ from cli import error
 from models import Option
 
 
-class InputParser():
+class InputParser:
     """All methods of parsing user input"""
 
     def validate_choice(
@@ -131,7 +131,6 @@ class InputParser():
         """Check if country is blocked"""
         if option.blocked:
             raise error.BlockedError(option.name, parameter_name)
-        return
 
     def navigation(
               self, user_input: str,
@@ -139,11 +138,18 @@ class InputParser():
               next_page: bool
     ) -> str:
 
-        if user_input == config.CMD_PREV and prev_page:
-            return user_input
-        elif user_input == config.CMD_NEXT and next_page:
-            return user_input
-        elif user_input == config.CMD_BACK or user_input == config.CMD_SAVE:
+        is_page_command = (
+            (user_input == config.CMD_PREV and prev_page)
+            or
+            (user_input == config.CMD_NEXT and next_page)
+        )
+
+        is_menu_command = user_input in (
+            config.CMD_BACK,
+            config.CMD_SAVE,
+        )
+
+        if is_page_command or is_menu_command:
             return user_input
         else:
             raise error.InvalidOptionError

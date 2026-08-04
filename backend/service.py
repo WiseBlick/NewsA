@@ -1,21 +1,21 @@
-import math
-import re
-import random
 import logging
-from typing import Any, Optional
+import math
+import random
+import re
 from datetime import datetime
+from typing import Any
 
 import config
-from models import NewsArticle
-from models import DailyStats
-from models import QueryParams
-from storage.database import NewsStorage
 from cli import error
+from models import DailyStats, NewsArticle, QueryParams
+from storage.database import NewsStorage
 from storage.file_storage import FileStorage
-from .api_client import NewsAPI
 from storage.news_buffer import NewsBuffer
 from translation.translator_service import TranslatorService
 
+from .api_client import NewsAPI
+
+logger = logging.getLogger(__name__)
 
 
 class NewsService:
@@ -66,15 +66,14 @@ class NewsService:
         if self.file_storage.is_full_limit_query():
             raise error.LimitQueryError()
         
-        if translator:
-            if self.file_storage.is_full_limit_translator():
-                raise error.LimitTranslatorError()
+        if translator and self.file_storage.is_full_limit_translator():
+            raise error.LimitTranslatorError()
 
     def fetch_random_news(self) -> list[NewsArticle]:
         """Fetch three random news articles from different categories."""
         all_news = []
         selected_categories = self.get_random_categories(categories_count=3)
-        logging.info("Selected random categories.")
+        logger.info("Selected random categories.")
         for i, (category, page) in enumerate(selected_categories, start=1):
             query_options = {
                         "endpoint": "top_news",
@@ -91,7 +90,7 @@ class NewsService:
             if normalized_news: 
                 all_news.append(normalized_news[0])
             self.file_storage.save_daily_stats_count("query_count", 1)
-            logging.info("Completed request %s to NewsAPI.", i)
+            logger.info("Completed request %s to NewsAPI.", i)
             self.total_results += len(news.get("articles", []))
         return all_news
     
@@ -175,7 +174,7 @@ class NewsService:
                  self.current_page += 1
             elif page_direction == config.CMD_PREV:
                  self.current_page -= 1
-            logging.info(
+            logger.info(
                 "User chose '%s' option. "
                 "Current page %s.",
                 page_direction,
@@ -189,11 +188,9 @@ class NewsService:
         available_buffered_news = self.total_news_in_buffer - (
                 self.current_page * self.user_pagesize
             )
-        if available_buffered_news >= 0 or (
+        return available_buffered_news >= 0 or (
             self.query_params["page"] > self.compensated_total_pages
-        ):
-            return True
-        return False
+        )
     
     def get_news(
             self, page_direction: str | None
@@ -201,8 +198,9 @@ class NewsService:
         """
         Retrieve news for the next or previous page.
         """
-        if self.update_current_page(page_direction):
-            if self.has_page_in_buffer():
+        if self.update_current_page(page_direction) and (
+            self.has_page_in_buffer()
+        ):
                 
                 return self.buffer.get_page(
                     self.current_page, 
@@ -285,7 +283,7 @@ class NewsService:
         pack_news.extend(news)
         self.query_params["page"] = self.query_params.get("page", 1) + 1
         current_count: int = len(news)
-        logging.info(
+        logger.info(
             "Finished request: got %s news "
             "(needed %s, requested %s)",
             current_count,
@@ -305,9 +303,8 @@ class NewsService:
 
         if current_count == 0:
                 self.empty_responses_count += 1
-                if self.empty_responses_count >= config.MAX_EMPTY_RESPONSES:
-                    return False
-                return True
+                return self.empty_responses_count < config.MAX_EMPTY_RESPONSES
+                
         # if no more page
         if self.query_params["page"] > self.compensated_total_pages:
             return False
@@ -315,11 +312,9 @@ class NewsService:
         if self.query_params["page"] == self.compensated_total_pages:
                 return True
         # if not enough news loaded
-        if (self.news_count < self.user_pagesize 
+        return (self.news_count < self.user_pagesize 
             and self.query_params["page"] < self.compensated_total_pages
-        ):
-            return True
-        return False
+        )
     
     def update_page_stats(self, current_count: int) -> None:
         """
@@ -373,7 +368,7 @@ class NewsService:
                     return int(match.group(1))
         return None
 
-    def normalize_date(self, date: Optional[str]) -> Optional[str]:
+    def normalize_date(self, date: str | None) -> str | None:
         """Convert ISO 8601 date string into 'YYYY-MM-DD HH:MM' format."""
         if not date:
             return None
@@ -428,7 +423,7 @@ class NewsService:
         function = {
             1: lambda: self.db.delete_saved_news(),
             2: lambda: self.file_storage.export_to_json(news),
-            3: lambda: self.file_storage.export_to_csv(news),
+            3: lambda: self.file_storage.export_to_csv(news)
         }
         return function[choice]()
     
@@ -450,5 +445,3 @@ class NewsService:
             self.user_pagesize
         )
         self.language = language
-        return
-        

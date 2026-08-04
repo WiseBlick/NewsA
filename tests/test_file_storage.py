@@ -1,13 +1,15 @@
-import pytest
 import csv
 import json
 from datetime import date, timedelta
-from unittest.mock import Mock, ANY, patch
+from unittest.mock import ANY, Mock, patch
+
+import pytest
 
 import config
 from cli import error
 from models import NewsArticle
 from storage.file_storage import FileStorage
+
 
 @pytest.fixture
 def file_storage():
@@ -127,7 +129,7 @@ def test_export_to_json_no_file_name(file_storage, sample_news):
 def test_export_to_json_with_file_name(file_storage, sample_news):
     file_storage.save_to_json_file = Mock(return_value=True)
     file_storage.export_to_json(sample_news, "filename")
-    args, kwargs = file_storage.save_to_json_file.call_args
+    args, _ = file_storage.save_to_json_file.call_args
     assert args[0] == "filename"
     assert args[1][0]["title"] == "title"
 

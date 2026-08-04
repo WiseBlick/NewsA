@@ -1,9 +1,12 @@
-import sqlite3
 import logging
+import sqlite3
 from datetime import datetime
 from pathlib import Path
 
 from models import NewsArticle
+
+logger = logging.getLogger(__name__)
+
 
 class NewsStorage:
     """
@@ -17,7 +20,7 @@ class NewsStorage:
         self.cursor = self.conn.cursor()
         self.create_table()
         self.created_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        logging.info(
+        logger.info(
             "Connected to database: %s",
             Path(db_path).resolve()
         )
@@ -42,7 +45,7 @@ class NewsStorage:
             )
         ''')
         self.conn.commit()
-        logging.info("Table 'saved_news' ensured in database.")
+        logger.info("Table 'saved_news' ensured in database.")
 
     def save_news_to_db(self, news: list[NewsArticle]) -> dict[str, int]:
         """Insert normalized news articles from buffer into the database."""
@@ -70,7 +73,7 @@ class NewsStorage:
                 news_summary["added_news"] += 1
             except sqlite3.Error as e:
                 news_summary["skipped_news"] += 1
-                logging.warning(
+                logger.warning(
                     "Failed to save article '%s': %s",
                     article.title,
                     e
@@ -118,8 +121,7 @@ class NewsStorage:
         self.conn.commit()
         self.cursor.execute("VACUUM")
         self.conn.commit()
-        logging.info("All saved news deleted and AUTOINCREMENT reset.")
-        return
+        logger.info("All saved news deleted and AUTOINCREMENT reset.")
     
     def close(self) -> None:
         """Close database connection."""

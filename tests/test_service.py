@@ -1,11 +1,13 @@
-import pytest
-from unittest.mock import Mock, ANY, call, patch
-from datetime import datetime
 import random
+from datetime import datetime, timezone
+from unittest.mock import ANY, Mock, call, patch
+
+import pytest
 
 import config
-from cli import error
 from backend.service import NewsService
+from cli import error
+
 
 @pytest.fixture
 def service():
@@ -187,7 +189,7 @@ def test_apply_date_range_return_none(service):
 @patch("backend.service.datetime")
 def test_apply_date_range_applies_predefined_ranges(mock_datetime, service, selection):
     query_params = {"date_range_selection": selection}
-    fake_now = datetime(2025, 8, 10, 12, 30, 0)
+    fake_now = datetime(2025, 8, 10, 12, 30, 0, tzinfo=timezone.utc)
     mock_datetime.now.return_value = fake_now
     result = service.apply_date_range(query_params)
     date_from = fake_now - config.TIME_RANGES[selection]
@@ -552,14 +554,12 @@ def test_normalize_date_raise_(service):
 # test format_date
 
 def test_format_date_without_time(service):
-    date_object = datetime.fromisoformat(datetime.today().strftime("%Y-%m-%d"))
+    date_object = datetime(2026, 8, 4, 00, 00, tzinfo=timezone.utc)
     result = service.format_date(date_object)
     assert result == date_object.strftime("%Y-%m-%d")
 
 def test_format_date_with_time(service):
-    date_object = datetime.fromisoformat(
-        datetime.today().strftime("%Y-%m-%dT%H:%M:%S")
-    )
+    date_object = datetime(2026, 8, 4, 12, 30, tzinfo=timezone.utc)
     result = service.format_date(date_object)
     assert result == date_object.strftime("%Y-%m-%dT%H:%M:%S")
 
@@ -625,7 +625,7 @@ def test_load_news_from_db(service):
 def test_execute_news_action_get_first_action(service):
     service.db.delete_saved_news = Mock()
     service.execute_news_action(1, ["A", "B", "C"])
-    service.db.delete_saved_news.assert_called_once
+    service.db.delete_saved_news.assert_called_once()
 
 def test_execute_news_action_get_second_action(service):
     service.file_storage.export_to_json = Mock()
@@ -642,16 +642,6 @@ def test_execute_news_action_get_third_action(service):
     )
 
 # test set_translation_options
-
-def test_set_translation_options_choose_first_translate_mode(service):
-    translate_mode = 1
-    service.user_pagesize = 3
-    service.translate_mode = None
-    service.set_translation_options(translate_mode, "uk")
-    assert service.translate_mode == config.TRANSLATE_MODE[translate_mode][1]
-    assert service.language == "uk"
-    assert service.user_pagesize == config.TRANSLATE_MODE[translate_mode][0]
-    assert service.query_params["pageSize"] == 8
 
 def test_set_translation_options_choose_first_translate_mode(service):
     translate_mode = 1

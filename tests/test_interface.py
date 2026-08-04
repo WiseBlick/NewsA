@@ -1,8 +1,10 @@
+from unittest.mock import Mock, call, patch
+
 import pytest
-from unittest.mock import Mock, ANY, call, patch
 
 from cli import error
 from cli.interface import Interface
+
 
 @pytest.fixture
 def interface():

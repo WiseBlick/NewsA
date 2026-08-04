@@ -1,17 +1,12 @@
-import sys
-import logging
+from unittest.mock import Mock, call, patch
+
 import pytest
-from unittest.mock import Mock, call, ANY, patch
 
 import config
-from models import NewsArticle
-from backend.service import NewsService
 from cli import error
-
-from models import QueryParams
-from cli.interface import Interface
-from cli.info_display import InfoDisplay
 from main import CliApp
+from models import NewsArticle
+
 
 @pytest.fixture
 def cli():

@@ -1,10 +1,11 @@
+from collections.abc import Callable
 from datetime import datetime
-from typing import Any, Callable
+from typing import Any
 
-
-from .info_display import InfoDisplay
 from backend.input_parser import InputParser
 from cli import error
+
+from .info_display import InfoDisplay
 
 
 class Interface:

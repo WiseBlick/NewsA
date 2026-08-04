@@ -1,6 +1,5 @@
 class CustomBaseError(Exception):
     """Base class for all custom exceptions."""
-    pass
 
 class ValidationError(CustomBaseError):
     """Base class for all input validation errors."""

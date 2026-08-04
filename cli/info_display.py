@@ -1,8 +1,9 @@
-import config
 from datetime import date
 
+import config
 
-class InfoDisplay():
+
+class InfoDisplay:
 
     def categories(self) -> None:
         """Display numbered list of available categories from config."""

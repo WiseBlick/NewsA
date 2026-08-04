@@ -1,5 +1,5 @@
-from typing import NotRequired
-from typing import TypedDict, Literal
+from typing import Literal, NotRequired, TypedDict
+
 
 class DailyStats(TypedDict):
     query_count: int

@@ -1,10 +1,12 @@
-import pytest
-import requests
 from unittest.mock import Mock, patch
 
+import pytest
+import requests
+
 import config
-from cli import error
 from backend.api_client import NewsAPI
+from cli import error
+
 
 @pytest.fixture
 def api():

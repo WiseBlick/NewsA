@@ -1,10 +1,10 @@
-import pytest
 import sqlite3
 from datetime import datetime
 
-from storage.database import NewsStorage
-from models import NewsArticle
+import pytest
 
+from models import NewsArticle
+from storage.database import NewsStorage
 
 
 @pytest.fixture

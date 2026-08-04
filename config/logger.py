@@ -1,7 +1,8 @@
 import logging
 from logging.handlers import TimedRotatingFileHandler
-
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 class AppLogger:
     """Application-wide logger configuration and exception handler."""
@@ -31,4 +32,4 @@ class AppLogger:
     @staticmethod
     def log_uncaught_exceptions(exc_type, exc_value, exc_traceback) -> None:
         """Log uncaught exceptions with critical severity."""
-        logging.critical("Uncaught exception occurred", exc_info=(exc_type, exc_value, exc_traceback))
+        logger.critical("Uncaught exception occurred", exc_info=(exc_type, exc_value, exc_traceback))

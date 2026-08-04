@@ -1,8 +1,7 @@
 import pytest
-from datetime import date
 
-import config
 from cli.info_display import InfoDisplay
+
 
 @pytest.fixture
 def display():

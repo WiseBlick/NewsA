@@ -1,11 +1,12 @@
-import pytest
-import requests
 from unittest.mock import Mock, call
 
+import pytest
+import requests
 
-from models import NewsArticle
 from cli import error
+from models import NewsArticle
 from translation.translator_service import TranslatorService
+
 
 @pytest.fixture
 def trans():

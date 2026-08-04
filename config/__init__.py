@@ -1,3 +1,3 @@
-from .settings import *
 from .constants import *
-from .logging import AppLogger
+from .logger import AppLogger as AppLogger
+from .settings import *

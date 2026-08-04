@@ -1,10 +1,13 @@
 import logging
+
 import requests
 from deep_translator import MyMemoryTranslator
 
 import config
 from cli import error
 from models import NewsArticle
+
+logger = logging.getLogger(__name__)
 
 
 class TranslatorService:
@@ -43,19 +46,19 @@ class TranslatorService:
                 translated_values = self.translator.translate_batch(values)
 
             except requests.exceptions.RequestException as e:
-                logging.warning(
+                logger.warning(
                     "Translation request failed: %s",
                     e
                 )
                 return news, 0
             except (TypeError, ValueError) as e:
-                logging.warning(
+                logger.warning(
                     "Invalid translation data: %s",
                     e
                 )
                 return news, 0
             except Exception as e:
-                logging.exception(
+                logger.exception(
                     "Unexpected translation error"
                 )
                 raise error.TranslationError(str(e)) from e

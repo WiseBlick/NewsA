@@ -1,8 +1,5 @@
 import pytest
 
-import config
-from cli import error
-from models import NewsArticle
 from storage.news_buffer import NewsBuffer
 
 

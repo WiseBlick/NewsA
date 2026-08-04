@@ -1,17 +1,17 @@
 __version__ = "0.5.0"
-import sys
 import logging
 import sqlite3
+import sys
+from collections.abc import Callable
 
 import config
-from models import NewsArticle
 from backend.service import NewsService
 from cli import error
-from typing import Callable
-from models import QueryParams
-from cli.interface import Interface
 from cli.info_display import InfoDisplay
+from cli.interface import Interface
+from models import NewsArticle, QueryParams
 
+logger = logging.getLogger(__name__)
 
 
 class CliApp:
@@ -36,19 +36,19 @@ class CliApp:
                 news = self.service.get_news(navigation_command)
             except error.ResponseError as e:
                 if isinstance(e, error.StatusResponseError):
-                    logging.warning(
+                    logger.warning(
                         "NewsAPI error: status=%s code=%s message=%s",
                         e.status, e.code, e.api_message,
                     )
                 else:
-                    logging.warning(
+                    logger.warning(
                         "Translation error: %s",
                         e.details
                     )
                 print(e)
                 return
             except error.TranslationError as e:
-                logging.warning("e. Response: %s", e.details)
+                logger.warning("e. Response: %s", e.details)
                 print(e)
                 return
             
@@ -70,7 +70,7 @@ class CliApp:
 
         if news_summary["skipped_news"] > 0:
             print(f"Skipped news: {news_summary.get('skipped_news')}")
-        logging.info("Saved: %s; Skipped: %s",
+        logger.info("Saved: %s; Skipped: %s",
             news_summary.get('added_news'),
             news_summary.get('skipped_news')
         )
@@ -117,7 +117,7 @@ class CliApp:
         )
         print(f"Total news loaded: {self.service.total_news_in_buffer}")
         daily_stats = self.service.get_daily_stats()
-        logging.info(
+        logger.info(
             "Query statistics: "
             "Total queries = %s; MyMemory chars used = %s; Date = %s;",
             daily_stats.get("query_count"),
@@ -171,13 +171,13 @@ class CliApp:
             scenario = self.get_scenarios(input_command)
             if scenario:
                 name, func = scenario
-                logging.info(
+                logger.info(
                     "START scenario [%s]: %s",
                     input_command,
                     name
                 )
                 func()
-                logging.info(
+                logger.info(
                     "END scenario [%s]: %s",
                     input_command,
                     name
@@ -210,13 +210,13 @@ class CliApp:
         try:
             self.service.check_usage_limits()
         except error.LimitQueryError as e:
-            logging.warning(e)
+            logger.warning(e)
             print(e)
             return
         news = self.service.fetch_random_news()
-        logging.info("Completed fetch_random_news method.")
+        logger.info("Completed fetch_random_news method.")
         self.display_news(news, display_stats=False)
-        logging.info(
+        logger.info(
             "Normalized and displayed %s articles.",
             len(news)
         ) 
@@ -226,7 +226,7 @@ class CliApp:
         try:
             self.service.check_usage_limits()
         except error.LimitQueryError as e:
-            logging.warning(e)
+            logger.warning(e)
             print(e)
             return
         category = self.interface.ask_category()
@@ -242,8 +242,8 @@ class CliApp:
             self.service.create_query(**query_options)
         except ValueError as e:
             print(e)
-            logging.warning(e)
-        logging.info(
+            logger.warning(e)
+        logger.info(
             "Query created successfully with options: %s",
             query_options
         )
@@ -254,7 +254,7 @@ class CliApp:
         try:
             self.service.check_usage_limits()
         except error.LimitQueryError as e:
-            logging.warning(e)
+            logger.warning(e)
             print(e)
             return
         keyword = self.interface.ask_keyword()
@@ -269,7 +269,7 @@ class CliApp:
             "country": country
         }
         self.service.create_query(**query_options)
-        logging.info(
+        logger.info(
             "Query created successfully with options: %s",
             query_options
         )
@@ -280,7 +280,7 @@ class CliApp:
         try:
             self.service.check_usage_limits()
         except error.LimitQueryError as e:
-            logging.info(e)
+            logger.info(e)
             print(e)
             return
         keyword = self.interface.ask_keyword()
@@ -300,7 +300,7 @@ class CliApp:
             query_options = self.ask_date_from_and_to(query_options)
 
         self.service.create_query(**query_options)
-        logging.info(
+        logger.info(
             "Query created successfully with options: %s",
             query_options
         )
@@ -314,11 +314,11 @@ class CliApp:
         news = self.service.load_news_from_db()
         if not news:
             print("No saved news found in the database.")
-            logging.info("No saved news found.")
+            logger.info("No saved news found.")
             return
         self.display_news(news, display_stats=False)
 
-        logging.info(
+        logger.info(
             "Retrieved %s saved news from database.",
             len(news)
         )
@@ -334,7 +334,7 @@ class CliApp:
         try:
             self.service.check_usage_limits(translator=True)
         except (error.LimitQueryError, error.LimitTranslatorError) as e:
-            logging.info(e)
+            logger.info(e)
             print(e)
             return
         translate = self.interface.ask_translate_mode()
@@ -352,7 +352,7 @@ class CliApp:
             query_options = self.ask_date_from_and_to(query_options)
             
         self.service.create_query(**query_options)
-        logging.info(
+        logger.info(
             "Successfully created query with options: %s",
             query_options
         )
@@ -368,17 +368,17 @@ class CliApp:
         try:
             self.service.execute_news_action(choice, news)
             print(message)
-            logging.info(log_message)
+            logger.info(log_message)
             return
         except error.ExportError as e:
             print(str(e))
-            logging.warning(
+            logger.warning(
                 "Failed to export news in file: %s",
                 e.details
             )
         except sqlite3.Error as e:
             print("Failed to delete all saved news")
-            logging.warning("Error deleting saved news: %s", e)
+            logger.warning("Error deleting saved news: %s", e)
         return
     
     def ask_date_from_and_to(self, query_options: QueryParams) -> QueryParams:

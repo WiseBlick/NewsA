@@ -1,6 +1,6 @@
-from models import Option
 from datetime import timedelta
 
+from models import Option
 
 # NewsAPI
 OPTION_SKIP = "skip"
