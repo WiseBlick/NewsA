@@ -1,6 +1,6 @@
 import logging
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from models import NewsArticle
@@ -19,7 +19,7 @@ class NewsStorage:
         self.conn.row_factory = sqlite3.Row
         self.cursor = self.conn.cursor()
         self.create_table()
-        self.created_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        self.created_at = datetime.now(timezone.utc)
         logger.info(
             "Connected to database: %s",
             Path(db_path).resolve()
@@ -68,7 +68,7 @@ class NewsStorage:
                     article.category, article.title, 
                     article.description, article.content, 
                     article.count_char, article.url, 
-                    article.image_url, self.created_at
+                    article.image_url, self.created_at.isoformat()
                 ))
                 news_summary["added_news"] += 1
             except sqlite3.Error as e:

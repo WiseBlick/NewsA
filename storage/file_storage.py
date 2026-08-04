@@ -2,7 +2,7 @@ import csv
 import json
 import logging
 from dataclasses import asdict
-from datetime import date
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -116,7 +116,7 @@ class FileStorage:
         Update daily statistics: refresh date if needed and increment counter.
         """
 
-        today = date.today().isoformat()
+        today = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
         if daily_stats.get("date") != today:
             daily_stats.update({
                 "date": today,

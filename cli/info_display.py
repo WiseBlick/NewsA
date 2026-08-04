@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import datetime, timezone
 
 import config
 
@@ -76,15 +76,17 @@ class InfoDisplay:
 
     def date_from(self) -> None:
         """Display instructions for entering the start ('From') date."""
+        date_exemple = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         print("\nEnter the start date (From) for the news search:")
-        print(f"Use the format: {date.today()} (YYYY-MM-DD)")
+        print(f"Use the format: {date_exemple} (YYYY-MM-DD)")
         print("The date must be yesterday or any earlier date.")
         print("News is available for the last 30 days.")
 
     def date_to(self) -> None:
         """Display instructions for entering the end ('To') date."""
+        date_exemple = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         print("\nEnter the end date (To) for the news search:")
-        print(f"Use the format: {date.today()}")
+        print(f"Use the format: {date_exemple} (YYYY-MM-DD)")
         print(
             "The 'To' date must be today or any earlier date, "
             "but not earlier than the 'From' date.\n"

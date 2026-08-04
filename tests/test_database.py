@@ -1,5 +1,5 @@
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pytest
 
@@ -41,10 +41,8 @@ def test_news_storage_create_connection(tmp_path):
     assert storage.conn is not None
     assert storage.cursor is not None
     assert storage.conn.row_factory == sqlite3.Row
-    datetime.strptime(
-        storage.created_at,
-        "%Y-%m-%d %H:%M:%S"
-    )
+    assert isinstance(storage.created_at, datetime)
+    assert storage.created_at.tzinfo == timezone.utc
     storage.close()
 
 # test create_table
@@ -79,7 +77,7 @@ def test_create_table_has_required_columns(db):
 # test save_news_to_db
 
 def test_save_news_to_db_save_sample_news(db, sample_news):
-    db.created_at = "2026-07-29"
+    db.created_at = datetime(2026, 8, 2, 3, 30, tzinfo=timezone.utc)
     news_summary = db.save_news_to_db(sample_news)
     results = db.cursor.execute(
             "SELECT * FROM saved_news"
@@ -87,7 +85,7 @@ def test_save_news_to_db_save_sample_news(db, sample_news):
     news = results.fetchall()
     assert news[0]["category"] == "health"
     assert news[0]["url"] == "http"
-    assert news[0]["timestamp"] == "2026-07-29"
+    assert news[0]["timestamp"] == "2026-08-02T03:30:00+00:00"
     assert news_summary["added_news"] == 1
     assert news_summary["skipped_news"] == 0
     assert len(news) == 1
@@ -97,7 +95,7 @@ def test_save_news_to_db_skip_invalid_insert(db, sample_news):
         "DROP TABLE saved_news"
     )
     db.conn.commit()
-
+    db.created_at = datetime(2026, 8, 2, 3, 30, tzinfo=timezone.utc)
     news_summary = db.save_news_to_db(sample_news)
 
     assert news_summary["added_news"] == 0
@@ -115,9 +113,9 @@ def test_save_news_to_db_skip_empty_news_list(db):
 # test get_news_from_db
 
 def test_get_news_from_db_return_news(db, sample_news):
-    db.created_at = "2026-07-29"
+    db.created_at = datetime(2026, 8, 2, 3, 30, tzinfo=timezone.utc)
     db.save_news_to_db(sample_news)
-    db.created_at = "2026-07-28"
+    db.created_at = datetime(2026, 8, 1, 3, 30, tzinfo=timezone.utc)
     db.save_news_to_db(sample_news)
     result = db.get_news_from_db()
     assert result[0].author == "author"
@@ -133,7 +131,7 @@ def test_get_news_from_db_return_empty_list(db):
 # test delete_saved_news
 
 def test_delete_saved_news(db, sample_news):
-    db.created_at = "2026-07-29"
+    db.created_at = datetime(2026, 8, 2, 3, 30, tzinfo=timezone.utc)
     db.save_news_to_db(sample_news)
     before_delete = db.cursor.execute(
         "SELECT * FROM saved_news"
@@ -150,11 +148,11 @@ def test_delete_saved_news(db, sample_news):
     assert after_delete == []
 
 def test_delete_saved_news_reset_autoincrement(db, sample_news):
-    db.created_at = "2026-07-29"
+    db.created_at = datetime(2026, 8, 2, 3, 30, tzinfo=timezone.utc)
     db.save_news_to_db(sample_news)
 
     db.delete_saved_news()
-    db.created_at = "2026-07-29"
+    db.created_at = datetime(2026, 8, 2, 3, 30, tzinfo=timezone.utc)
     db.save_news_to_db(sample_news)
 
     result = db.cursor.execute(

@@ -1,6 +1,6 @@
 import csv
 import json
-from datetime import date, timedelta
+from datetime import datetime, timedelta, timezone
 from unittest.mock import ANY, Mock, patch
 
 import pytest
@@ -31,7 +31,7 @@ def sample_news():
 def sample_daily_stats():
     return {
         "query_count": 56,
-        "date": (date.today() - timedelta(days=1)).isoformat(),
+        "date": (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(),
         "chars_count": 45500
     }
 
@@ -250,13 +250,15 @@ def test_update_daily_stat_when_is_not_today(
     )
     assert result["query_caunt"] == 1
     assert result["chars_count"] == 0
-    assert result["date"] == date.today().isoformat()
+    assert result["date"] == (
+        datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+    )
 
 
 def test_update_daily_stat_when_is_today(file_storage):
     daily_stats = {
         "query_count": 20,
-        "date": date.today(),
+        "date": datetime.now(timezone.utc).isoformat(),
         "chars_count": 0
     }
     result = file_storage.update_daily_stat(

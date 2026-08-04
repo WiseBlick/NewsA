@@ -1,5 +1,5 @@
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 
 import config
 from cli import error
@@ -87,7 +87,7 @@ class InputParser:
     def date_from(self, user_input: str) -> datetime:
         """Validate and parse the 'from' date."""
         formatted_date = self.parse_iso_date(user_input)
-        if formatted_date.date() >= datetime.today().date():
+        if formatted_date.date() >= datetime.now(timezone.utc).date():
             raise error.InvalidDateRangeError()
         return formatted_date
     
@@ -109,7 +109,9 @@ class InputParser:
         """Parse an ISO 8601 date string into a datetime object."""
         try:
             user_input = user_input.strip()
-            return datetime.fromisoformat(user_input)
+            return (
+                datetime.fromisoformat(user_input).replace(tzinfo=timezone.utc)
+            )
         except (ValueError, TypeError):
             raise error.InvalidDateFormatError()
     

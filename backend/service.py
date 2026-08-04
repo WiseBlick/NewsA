@@ -2,7 +2,7 @@ import logging
 import math
 import random
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 import config
@@ -158,7 +158,7 @@ class NewsService:
         if not selection:
             return query_params
         if selection != config.DATE_RANGE_CUSTOM:
-            date_to = datetime.now().replace(microsecond=0)
+            date_to = datetime.now(timezone.utc)
             query_params["to_date"] = date_to.strftime("%Y-%m-%dT%H:%M:%S")
 
             date_from = date_to - config.TIME_RANGES[selection]

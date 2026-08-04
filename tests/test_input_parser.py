@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -115,12 +115,16 @@ def test_date_range_returns_list(parser):
 # test date_from
 
 def test_date_from_returns_correct_date(parser):
-    user_input = (datetime.today() - timedelta(days=2)).strftime("%Y-%m-%d")
+    user_input = (
+        datetime.now(timezone.utc) - timedelta(days=2)
+    ).strftime("%Y-%m-%d")
     result = parser.date_from(user_input)
-    assert result == datetime.fromisoformat(user_input)
+    assert result == (
+        datetime.fromisoformat(user_input).replace(tzinfo=timezone.utc)
+    )
 
 def test_date_from_raises_invalid_date_range(parser):
-    user_input = datetime.today().strftime("%Y-%m-%d")
+    user_input = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     with pytest.raises(error.InvalidDateRangeError):
         parser.date_from(user_input)
 
@@ -128,29 +132,31 @@ def test_date_from_raises_invalid_date_range(parser):
 
 def test_parse_date_to_edit_from_date(parser):
     user_input = config.EDIT_FROM
-    date_from = datetime.today() - timedelta(days=5)
+    date_from = datetime.now(timezone.utc) - timedelta(days=5)
     result = parser._parse_date_to(user_input, date_from)
     assert result == config.EDIT_FROM
 
 # test date_to
 
 def test_date_to_returns_correct_date(parser):
-    user_input = datetime.today().strftime("%Y-%m-%d")
-    date_from = datetime.today() - timedelta(days=2)
-    expected = datetime.fromisoformat(user_input)
+    user_input = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    date_from = datetime.now(timezone.utc) - timedelta(days=2)
+    expected = (
+        datetime.fromisoformat(user_input).replace(tzinfo=timezone.utc)
+    )
     result = parser.date_to(user_input, date_from)
     assert result == expected
 
 
 def test_date_to_invalid_range_today(parser):
-    user_input = datetime.today().strftime("%Y-%m-%d")
-    date_from = datetime.today()
+    user_input = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    date_from = datetime.now(timezone.utc)
     with pytest.raises(error.InvalidDateRangeError):
         parser.date_to(user_input, date_from)
 
 def test_date_to_invalid_range_tomorrow(parser):
-    user_input = datetime.today().strftime("%Y-%m-%d")
-    date_from = datetime.today() + timedelta(days=1)
+    user_input = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    date_from = datetime.now(timezone.utc) + timedelta(days=1)
     with pytest.raises(error.InvalidDateRangeError):
         parser.date_to(user_input, date_from)
 
