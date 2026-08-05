@@ -1,0 +1,3 @@
+[[tool.mypy.overrides]]
+module = "deep_translator.*"
+ignore_missing_imports = true

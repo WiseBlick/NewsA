@@ -132,7 +132,7 @@ class InfoDisplay:
         }
         return labels.get(language, labels["en"])
             
-    def news_action(self, choice, news_len) -> tuple[str, str]:
+    def news_action(self, choice, news_len) -> tuple[str, tuple[str, int]]:
 
         message_dict = {
             1: "All saved news have been deleted from the database.",

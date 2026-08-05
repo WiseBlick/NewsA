@@ -5,7 +5,7 @@ class NewsBuffer:
 
 
     def __init__(self):
-        self.news: list[NewsArticle] = []
+        self.news = []
 
     def add_articles(self, news: list[NewsArticle]):
         """Scenario of adding new article in buffer"""

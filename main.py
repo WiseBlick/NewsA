@@ -3,13 +3,14 @@ import logging
 import sqlite3
 import sys
 from collections.abc import Callable
+from typing import Any
 
 import config
 from backend.service import NewsService
 from cli import error
 from cli.info_display import InfoDisplay
 from cli.interface import Interface
-from models import NewsArticle, QueryParams
+from models import NewsArticle
 
 logger = logging.getLogger(__name__)
 
@@ -381,7 +382,9 @@ class CliApp:
             logger.warning("Error deleting saved news: %s", e)
         return
     
-    def ask_date_from_and_to(self, query_options: QueryParams) -> QueryParams:
+    def ask_date_from_and_to(
+            self, query_options: dict[str, Any]
+    ) -> dict[str, Any]:
         while True:
             date_from = self.interface.ask_date_from()
             date_to = self.interface.ask_date_to(date_from)

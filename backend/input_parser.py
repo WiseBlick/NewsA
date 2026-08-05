@@ -77,7 +77,7 @@ class InputParser:
         self.check_blocked(language_data, "language")
         return language_data
     
-    def date_range(self, user_input: str) -> tuple[str | int, str]:
+    def date_range(self, user_input: str) -> Option:
         """Validate date range option"""
         choice_index = self.validate_choice(
             user_input, 0, len(config.DATA_RANGES) - 1
@@ -92,13 +92,13 @@ class InputParser:
         return formatted_date
     
     def _parse_date_to(
-            self, user_input: str, date_from: str
+            self, user_input: str, date_from: datetime
     ) -> datetime | str:
         if user_input == config.EDIT_FROM:
             return config.EDIT_FROM
         return self.date_to(user_input, date_from)
     
-    def date_to(self, user_input: str, date_from: str) -> datetime:
+    def date_to(self, user_input: str, date_from: datetime) -> datetime:
         """Return parsed date if valid, else False"""
         formatted_date = self.parse_iso_date(user_input)
         if formatted_date < date_from:

@@ -12,7 +12,7 @@ class QueryParams(TypedDict):
     category: NotRequired[str]
     q: NotRequired[str]
 
-    pagesize: NotRequired[int]
+    pageSize: NotRequired[int]
     page: NotRequired[int]
 
     country: NotRequired[str]
@@ -20,8 +20,8 @@ class QueryParams(TypedDict):
 
     sortBy: NotRequired[str]
 
-    date_range_selection: NotRequired[int]
+    date_range_selection: NotRequired[str]
     from_date: NotRequired[str]
     to_date: NotRequired[str]
 
-    apiKey: NotRequired[str]
+    apiKey: NotRequired[str | None]

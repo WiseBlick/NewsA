@@ -4,10 +4,10 @@ from dataclasses import dataclass
 @dataclass
 class NewsArticle:
     source_name: str
-    category: str
     title: str
     url: str
 
+    category: str | None = None
     count_char: int | None = None
     content: str | None = None
     source_id: str | None = None

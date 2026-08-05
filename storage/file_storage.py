@@ -4,7 +4,7 @@ import logging
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import config
 from cli import error
@@ -17,7 +17,7 @@ class FileStorage:
 
 
     def __init__(self):
-        self.daily_stats: DailyStats = {}
+        self.daily_stats = {}
         self.save_daily_stats_count("query_count", 0, save=False)
 
     def is_full_limit_query(self) -> bool:
@@ -31,8 +31,8 @@ class FileStorage:
 
     def save_to_json_file(
                 self,
-                path: str | Path,
-                data: DailyStats | list[NewsArticle],
+                path: Path,
+                data: DailyStats | list[NewsArticle] | list[dict[str, Any]],
                 message_log_success: str,
                 message_log_error: str
             ) -> bool:
@@ -52,13 +52,13 @@ class FileStorage:
                 return False
             
     def export_to_json(
-            self, news: list[NewsArticle], file_name: str | None = None
+            self, news: list[NewsArticle], filename: Path | None = None
     ) -> None:
         """
         Export news data into a JSON file, using default or custom filename.
         """
         articles_dict = [asdict(article) for article in news]
-        path = file_name or config.JSON_EXPORT_FILE_NAME
+        path = filename or config.JSON_EXPORT_FILE_NAME
 
         if not self.save_to_json_file(
             path, articles_dict, 
@@ -68,7 +68,7 @@ class FileStorage:
             raise error.ExportError("Export in json file failed")
     
     def get_data_from_file(
-            self, file_name: str | None = None
+            self, file_name: Path | None = None
             ) -> dict[str, Any]:
         """
         Load and return data from JSON file, 
@@ -89,12 +89,13 @@ class FileStorage:
                 return {}
 
     def save_daily_stats_count(
-        self, stats_name: str, count: int, save=True
+        self, stats_name: Literal["query_count", "chars_count"], count: int, save=True
     ) -> bool:
         """Save daily statistics count into stats file."""
 
-        path: str | Path = config.FILE_DAILY_STATS
-        daily_stats: DailyStats = self.get_data_from_file(file_name=path)
+        path: Path = config.FILE_DAILY_STATS
+        data: dict[str, Any] = self.get_data_from_file(file_name=path)
+        daily_stats: DailyStats = self.convert_to_dailystats(data)
         daily_stats = self.update_daily_stat(daily_stats, stats_name, count)
         
         log_label = stats_name.capitalize().replace("_", " ")
@@ -108,9 +109,21 @@ class FileStorage:
                     f"date={daily_stats['date']})",
                     f"Error: {log_label} is not saved!"
                 )
-    
+
+    def convert_to_dailystats(self, stats: dict[str, Any]) -> DailyStats:
+        daily_stats: DailyStats = {
+            "date": stats["date"],
+            "query_count": stats["query_count"],
+            "chars_count": stats["chars_count"],
+        }
+        return daily_stats
+
+
     def update_daily_stat(
-            self, daily_stats: DailyStats, stats_name: str, count: int
+            self,
+            daily_stats: DailyStats,
+            stats_name: Literal["query_count", "chars_count"],
+            count: int
     ) -> DailyStats:
         """
         Update daily statistics: refresh date if needed and increment counter.

@@ -3,7 +3,7 @@ import math
 import random
 import re
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, cast
 
 import config
 from cli import error
@@ -45,9 +45,9 @@ class NewsService:
 
         # user parameters
         self.user_pagesize = 0
-        self.query_params: QueryParams = {}
-        self.endpoint_url = None
-        self.translate_mode = None
+        self.query_params: QueryParams = {"endpoint": "top-headlines"}
+        self.endpoint_url: str | None = None
+        self.translate_mode: str | list[str] | None = None
         self.language = "en"
 
         # News statistics
@@ -117,11 +117,16 @@ class NewsService:
         Form a dictionary of query parameters from kwargs, add API key, 
         set endpoint URL, apply options, and normalize values.
         """
-        query_params: QueryParams = {
-            k: v for k, v in kwargs.items() if v != config.OPTION_SKIP
-        }
+        query_params = cast(
+            QueryParams,
+            {
+                k: v
+                for k, v in kwargs.items()
+                if v != config.OPTION_SKIP
+            }
+        )
         query_params["apiKey"] = config.API_KEY
-        self.endpoint_url: str = self.get_endpoint_url(query_params)
+        self.endpoint_url = self.get_endpoint_url(query_params)
         self.user_pagesize = query_params.get("pageSize", 3)
         query_params = self.apply_date_range(query_params)
         query_params["page"] = query_params.get("page", 1)
@@ -166,7 +171,7 @@ class NewsService:
         query_params.pop("date_range_selection")
         return query_params
 
-    def update_current_page(self, page_direction: str) -> bool:
+    def update_current_page(self, page_direction: str | None) -> bool:
         """Update the current page index based on navigation direction."""
 
         if page_direction in (config.CMD_NEXT, config.CMD_PREV):
@@ -437,10 +442,10 @@ class NewsService:
         """
         Configures translation mode and language settings.
         """
-        self.translate_mode: str | list[str] = (
+        self.translate_mode = (
             config.TRANSLATE_MODE[translate_mode][1]
         )
-        self.user_pagesize: int = config.TRANSLATE_MODE[translate_mode][0]
+        self.user_pagesize = config.TRANSLATE_MODE[translate_mode][0]
         self.query_params["pageSize"] = self.normalize_pagesize(
             self.user_pagesize
         )

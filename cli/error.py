@@ -62,13 +62,12 @@ class LimitTranslatorError(CustomBaseError):
             "Please try again later."
         )
 class ResponseError(CustomBaseError):
-    default_message = (
+    details = (
         "We couldn’t find any news for your query. "
         "Try refining your search terms."
     )
-
     def __init__(self, message=None):
-        super().__init__(message or self.default_message)
+        super().__init__(message or self.details)
 
 class StatusResponseError(ResponseError):
     """Raised when NewsAPI returns a response with status='error'."""

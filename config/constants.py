@@ -85,10 +85,10 @@ FIELDNAMES: list[str] = [
     "title", "description", "content", "count_char", "url", "image_url"
 ]
 
-TRANSLATE_MODE: dict[int, list[int, str | list[str]]] = {
-    1: [5, "title"],
-    2: [3, ["title", "description"]]
-    }
+TRANSLATE_MODE: dict[int, tuple[int, str | list[str]]] = {
+    1: (5, "title"),
+    2: (3, ["title", "description"])
+}
 
 MIN_REQUIRED_PAGESIZE: dict[int, int] = {
     1: 3,

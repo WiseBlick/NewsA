@@ -7,7 +7,6 @@ load_dotenv()
 
 API_KEY = os.getenv("API_KEY")
 MAIL = os.getenv("MAIL")
-SETTING_ERROR = []
 
 CSV_EXPORT_FILE_NAME = Path("exports/news.csv")
 JSON_EXPORT_FILE_NAME = Path("exports/news.json")

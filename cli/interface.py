@@ -102,7 +102,7 @@ class Interface:
         print(f"You selected: {date_ranges.name}")
         return date_ranges.code
 
-    def ask_date_from(self) -> str:
+    def ask_date_from(self) -> datetime:
         """Prompt the user to enter a valid 'from' date for the news search"""
         self.display.date_from()
         date_from = self.ask_and_validate(
@@ -111,7 +111,7 @@ class Interface:
             )
         return date_from
     
-    def ask_date_to(self, date_from) -> datetime | str:
+    def ask_date_to(self, date_from: datetime) -> datetime | str:
         """Prompt the user to enter a valid 'to' date for the news search"""
         self.display.date_to()
         date_to = self.ask_and_validate(
