@@ -11,6 +11,7 @@ logs/*
 
 # Virtual environment
 venv/
+test_env/
 
 # Environment variables (API keys, secrets, configs)
 .env
