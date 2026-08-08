@@ -35,3 +35,5 @@ Planned features:
 
 ```bash
 python cli.py
+
+![CI](https://github.com/WiseBlick/NewsA/actions/workflows/quality.yml/badge.svg)

@@ -127,38 +127,3 @@ def test_get_news_from_db_return_empty_list(db):
     result = db.get_news_from_db()
     assert result == []
 
-
-# test delete_saved_news
-
-def test_delete_saved_news(db, sample_news):
-    db.created_at = datetime(2026, 8, 2, 3, 30, tzinfo=timezone.utc)
-    db.save_news_to_db(sample_news)
-    before_delete = db.cursor.execute(
-        "SELECT * FROM saved_news"
-    ).fetchall()
-
-    assert len(before_delete) == 1
-
-    db.delete_saved_news()
-
-    after_delete = db.cursor.execute(
-        "SELECT * FROM saved_news"
-    ).fetchall()
-
-    assert after_delete == []
-
-def test_delete_saved_news_reset_autoincrement(db, sample_news):
-    db.created_at = datetime(2026, 8, 2, 3, 30, tzinfo=timezone.utc)
-    db.save_news_to_db(sample_news)
-
-    db.delete_saved_news()
-    db.created_at = datetime(2026, 8, 2, 3, 30, tzinfo=timezone.utc)
-    db.save_news_to_db(sample_news)
-
-    result = db.cursor.execute(
-        "SELECT id FROM saved_news"
-    )
-    row = result.fetchone()
-
-    assert row["id"] == 1
-

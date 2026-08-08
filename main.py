@@ -20,11 +20,15 @@ class CliApp:
     Command-line application for fetching, translating,
     storing, and displaying news articles.
     """
-
-    def __init__(self):
-        self.display = InfoDisplay()
-        self.service = NewsService()
-        self.interface = Interface()
+    def __init__(
+        self,
+        service=None,
+        display=None,
+        interface=None
+    ):
+        self.display = display or InfoDisplay()
+        self.service = service or NewsService()
+        self.interface = interface or Interface()
         
     def navigate_news_pages(self) -> None:
         """

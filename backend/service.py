@@ -28,12 +28,20 @@ class NewsService:
     ensuring consistent data processing and presentation.
     """
     
-    def __init__(self):
-        self.api = NewsAPI()
-        self.file_storage = FileStorage()
-        self.db = NewsStorage(config.DATABASE_PATH)
-        self.translator = TranslatorService()
-        self.buffer = NewsBuffer()
+    def __init__(
+        self,
+        api=None,
+        file_storage=None,
+        db=None,
+        translator=None,
+        buffer=None,
+    ):
+        self.api = api or NewsAPI()
+        self.file_storage = file_storage or FileStorage()
+        self.db = db or NewsStorage(config.DATABASE_PATH)
+        self.translator = translator or TranslatorService()
+        self.buffer = buffer or NewsBuffer()
+
         self._init_state()
 
     def _init_state(self) -> None:
