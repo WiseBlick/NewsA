@@ -8,7 +8,10 @@ from cli.interface import Interface
 
 @pytest.fixture
 def interface():
-    return Interface()
+    return Interface(
+        display=Mock(),
+        parser=Mock()
+    )
 
 # test ask_and_validate
 
@@ -25,9 +28,10 @@ def test_ask_and_validate_catch_validation_error(mock_input, interface):
     
     mock_input.side_effect = ["s", "1"]
 
-    interface.parser.category = Mock(
-        side_effect=[error.ValidationError("message"), 1]
-    )
+    interface.parser.category.side_effect = [
+        error.ValidationError("message"),
+        1
+    ]
     interface.show_error = Mock()
     result = interface.ask_and_validate(
         "enter number",

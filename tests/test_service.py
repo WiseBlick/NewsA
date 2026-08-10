@@ -5,88 +5,72 @@ from unittest.mock import ANY, Mock, call, patch
 import pytest
 
 import config
+from backend.api_client import NewsAPI
 from backend.service import NewsService
 from cli import error
+from storage.database import NewsStorage
+from storage.file_storage import FileStorage
+from storage.news_buffer import NewsBuffer
+from translation.translator_service import TranslatorService
 
 
 @pytest.fixture
 def service():
-    service = NewsService()
-    
-    yield service
-
-    service.db.close()
+     return NewsService(
+        api=Mock(spec=NewsAPI),
+        file_storage=Mock(spec=FileStorage),
+        db=Mock(spec=NewsStorage),
+        translator=Mock(spec=TranslatorService),
+        buffer=Mock(spec=NewsBuffer)
+    )
 
 # test check_usage_limits
 
 def test_check_usage_limits_raise_limit_query(service):
-    service.file_storage.is_full_limit_query = Mock(return_value=True)
+    service.file_storage.is_full_limit_query.return_value = True
     with pytest.raises(error.LimitQueryError):
         service.check_usage_limits(True)
 
 def test_check_usage_limits_raise_limit_translator(service):
-    service.file_storage.is_full_limit_query = Mock(return_value=False)
-    service.file_storage.is_full_limit_translator = Mock(return_value=True)
+    service.file_storage.is_full_limit_query.return_value = False
+    service.file_storage.is_full_limit_translator.return_value = True
     with pytest.raises(error.LimitTranslatorError):
         service.check_usage_limits(True)
 
 def test_check_usage_limits_passes_when_translator_false(service): # написати нормальний хід
-    service.file_storage.is_full_limit_query = Mock(return_value=False)
-    service.file_storage.is_full_limit_translator = Mock(return_value=False)
+    service.file_storage.is_full_limit_query.return_value = False
+    service.file_storage.is_full_limit_translator.return_valu= False
     service.check_usage_limits(False)
     service.file_storage.is_full_limit_query.assert_called_once()
     service.file_storage.is_full_limit_translator.assert_not_called()
 
 def test_check_usage_limits_passes_when_limits_not_reached(service):
-    service.file_storage.is_full_limit_query = Mock(return_value=False)
-    service.file_storage.is_full_limit_translator = Mock(return_value=False)
+    service.file_storage.is_full_limit_query.return_value = False
+    service.file_storage.is_full_limit_translator.return_value = False
     service.check_usage_limits(True)
     service.file_storage.is_full_limit_query.assert_called_once()
     service.file_storage.is_full_limit_translator.assert_called_once()
 
 # test fetch_random_news
 
-def test_fetch_random_news(service):
+def test_fetch_random_news_returns_news(service):
     category_list = [("business", 1), ("general", 1), ("general", 2)]
     news_dict = {
         "articles": [1, 2, 3, 4],
     }
     news_list1 = ["Article1", 2, 3, 4]
     news_list2 = ["Article2", 2, 3, 4]
-    service.endpoint_url = "a"
-    service.query_params = "b"
+    service.query_params = Mock()
     service.get_random_categories = Mock(return_value=category_list)
     service.form_query_params = Mock()
-    service.api.fetch_news_by_params = Mock(side_effect=(
-        news_dict, {}, news_dict)
-    )
+    service.api.fetch_news_by_params.side_effect = [
+        news_dict,
+        {},
+        news_dict
+    ]
     service.normalize_articles = Mock(side_effect=(news_list1, [], news_list2))
-    service.file_storage.save_daily_stats_count = Mock()
     service.total_results = 0
     result = service.fetch_random_news()
-    service.get_random_categories.assert_called_once()
-    service.form_query_params.assert_has_calls([
-        call(
-            endpoint="top_news",
-            category="business",
-            pageSize=1,
-            page=1,
-        ),
-        call(
-            endpoint="top_news",
-            category="general",
-            pageSize=1,
-            page=1,
-        ),
-        call(
-            endpoint="top_news",
-            category="general",
-            pageSize=1,
-            page=2,
-        ),
-    ])
-    assert service.api.fetch_news_by_params.call_count == 3
-    service.api.fetch_news_by_params.assert_called_with("a", "b")
     service.normalize_articles.assert_has_calls([
         call(news_dict, "business"),
         call({}, "general"),
@@ -97,13 +81,82 @@ def test_fetch_random_news(service):
     assert len(result) == 2
     assert result == ["Article1", "Article2"]
 
+def test_fetch_random_news_builds_correct_queries(service):
+    category_list = [("business", 1), ("general", 1), ("general", 2)]
+    news_dict = {
+        "articles": [1, 2, 3, 4],
+    }
+    service.endpoint_url = "top_news"
+    query = [{
+        "endpoint": "top_news",
+        "category": "business",
+        "pageSize": 1,
+        "page": 1
+    },
+    {
+        "endpoint": "top_news",
+        "category": "general",
+        "pageSize": 1,
+        "page": 1
+    },
+    {
+        "endpoint": "top_news",
+        "category": "general",
+        "pageSize": 1,
+        "page": 2
+    }]
+    def set_query_params(*args, **kwargs):
+        service.query_params = query.pop(0)
+    service.get_random_categories = Mock(return_value=category_list)
+    service.form_query_params = Mock(side_effect=set_query_params)
+    
+    service.api.fetch_news_by_params.side_effect = [
+        news_dict,
+        {},
+        news_dict
+    ]
+    service.normalize_articles = Mock(return_value=[])
+    service.total_results = 0
+    _ = service.fetch_random_news()
+    service.get_random_categories.assert_called_once()
+    assert service.form_query_params.call_count == 3
+    assert service.api.fetch_news_by_params.call_count == 3
+    service.api.fetch_news_by_params.assert_has_calls([
+        call(
+            "top_news", 
+            {
+                "endpoint": "top_news",
+                "category": "business",
+                "pageSize": 1,
+                "page": 1
+            }
+        ),
+        call(
+            "top_news", 
+            {
+                "endpoint": "top_news",
+                "category": "general",
+                "pageSize": 1,
+                "page": 1
+            }
+        ),
+        call(
+            "top_news", 
+            {
+                "endpoint": "top_news",
+                "category": "general",
+                "pageSize": 1,
+                "page": 2
+            }
+        )
+    ])
+
 # test get_random_categories
 
 @patch.object(random, "choice")
 def test_get_random_categories_returns_three_category(mock_choice, service):
     categories_count = 3
-    categories = ["business", "general", "general"]
-    mock_choice.side_effect = categories
+    mock_choice.side_effect = ["business", "general", "general"]
     data = service.get_random_categories(categories_count)
     assert data == [
         ("business", 1),
@@ -187,7 +240,11 @@ def test_apply_date_range_return_none(service):
         ids=["2 days", "1 week", "30 days"]
 )
 @patch("backend.service.datetime")
-def test_apply_date_range_applies_predefined_ranges(mock_datetime, service, selection):
+def test_apply_date_range_applies_predefined_ranges(
+    mock_datetime,
+    service,
+    selection
+):
     query_params = {"date_range_selection": selection}
     fake_now = datetime(2025, 8, 10, 12, 30, 0, tzinfo=timezone.utc)
     mock_datetime.now.return_value = fake_now
@@ -198,14 +255,14 @@ def test_apply_date_range_applies_predefined_ranges(mock_datetime, service, sele
 
 def test_apply_date_range_return_custom_date(service):
     query_params = {
-        "to_date": "a",
-        "from_date": "b",
+        "to_date": "2026-06-17",
+        "from_date": "2026-06-10",
         "date_range_selection": config.DATE_RANGE_CUSTOM
     }
     result = service.apply_date_range(query_params)
     assert result.get("date_range_selection", None) is None
-    assert result["to_date"] == "a"
-    assert result["from_date"] == "b"
+    assert result["to_date"] == "2026-06-17"
+    assert result["from_date"] == "2026-06-10"
 
 
 # test update current page
@@ -259,7 +316,7 @@ def test_has_page_in_buffer_returns_true_enough_article(service):
 def test_get_news_returns_news_from_buffer(service):
     service.update_current_page = Mock(return_value=True)
     service.has_page_in_buffer = Mock(return_value=True)
-    service.buffer.get_page = Mock(return_value=["A", "B"])
+    service.buffer.get_page.return_value = ["A", "B"]
     service.get_news_from_api = Mock(return_value=["API"])
     result = service.get_news(config.CMD_NEXT)
     assert result == ["A", "B"]
@@ -269,7 +326,7 @@ def test_get_news_returns_news_from_buffer(service):
 def test_get_news__from_api_when_not_enough_buffer_news(service):
     service.update_current_page = Mock(return_value=True)
     service.has_page_in_buffer = Mock(return_value=False)
-    service.buffer.get_page = Mock(return_value=["A", "B"])
+    service.buffer.get_page.return_value = ["A", "B"]
     service.get_news_from_api = Mock(return_value=["API"])
     result = service.get_news(config.CMD_NEXT)
     assert result == ["API"]
@@ -279,12 +336,9 @@ def test_get_news__from_api_when_not_enough_buffer_news(service):
 
 # test get_news_from_api
 
-def test_get_news_from_api_return_news(service):
+def test_get_news_from_api_returns_news_from_buffer(service):
     service.load_news = Mock(return_value=["A", "B", "C", "pit"])
-    service.translator.translate_by_key = Mock()
-    service.file_storage.save_daily_stats_count = Mock()
-    service.buffer.add_articles = Mock()
-    service.buffer.get_page = Mock(return_value=["pit"])
+    service.buffer.get_page.return_value = ["pit"]
     result = service.get_news_from_api()
     service.load_news.assert_called_once()
     service.translator.translate_by_key.assert_not_called()
@@ -297,12 +351,11 @@ def test_get_news_from_api_return_news(service):
 def test_get_news_from_api_return_translated_news(service):
     service.load_news = Mock(return_value=["rabbit", "bird", "bold", "pit"])
     service.translate_mode = "title"
-    service.translator.translate_by_key = Mock(
-        return_value=(["rabbit", "bird", "сміливий", "pit"], 4)
+    service.translator.translate_by_key.return_value = (
+        ["rabbit", "bird", "сміливий", "pit"],
+        4
     )
-    service.file_storage.save_daily_stats_count = Mock()
-    service.buffer.add_articles = Mock()
-    service.buffer.get_page = Mock(return_value=["pit"])
+    service.buffer.get_page.return_value = ["pit"]
     result = service.get_news_from_api()
     service.translator.translate_by_key.assert_called_once_with(
         ["rabbit", "bird", "bold", "pit"], "title"
@@ -324,8 +377,7 @@ def test_load_news_good_response(service):
         "A": "a",
         "B": "b"
     }
-    service.file_storage.save_daily_stats_count = Mock()
-    service.api.fetch_news_by_params = Mock(return_value=dict_news)
+    service.api.fetch_news_by_params.return_value = dict_news
     service.validate_response = Mock(return_value=dict_news)
     service.normalize_articles = Mock(return_value=["a", "b"])
     service.process_news_response = Mock(return_value=(["a", "b"], 10))
@@ -348,8 +400,7 @@ def test_load_news_retries_until_should_continue_returns_false(service):
         "A": "a",
         "B": "b"
     }
-    service.file_storage.save_daily_stats_count = Mock()
-    service.api.fetch_news_by_params = Mock(return_value=dict_news)
+    service.api.fetch_news_by_params.return_value = dict_news
     service.validate_response = Mock(return_value=dict_news)
     service.normalize_articles = Mock(return_value=["a", "b"])
     service.process_news_response = Mock(return_value=(["a", "b"], 10))
@@ -613,7 +664,7 @@ def test_returns_next_page_when_api_has_more_results(service):
 # test get_news_from_db
 
 def test_load_news_from_db(service):
-    service.db.get_news_from_db = Mock(return_value=["a", "b", "c"])
+    service.db.get_news_from_db.return_value = ["a", "b", "c"]
     service.total_results = 0
     result = service.load_news_from_db()
     service.db.get_news_from_db.assert_called_once()
@@ -623,19 +674,16 @@ def test_load_news_from_db(service):
 # test execute_news_action
 
 def test_execute_news_action_get_first_action(service):
-    service.db.delete_saved_news = Mock()
     service.execute_news_action(1, ["A", "B", "C"])
     service.db.delete_saved_news.assert_called_once()
 
 def test_execute_news_action_get_second_action(service):
-    service.file_storage.export_to_json = Mock()
     service.execute_news_action(2, ["A", "B", "C"])
     service.file_storage.export_to_json.assert_called_once_with(
         ["A", "B", "C"]
     )
 
 def test_execute_news_action_get_third_action(service):
-    service.file_storage.export_to_csv = Mock()
     service.execute_news_action(3, ["A", "B", "C"])
     service.file_storage.export_to_csv.assert_called_once_with(
         ["A", "B", "C"]

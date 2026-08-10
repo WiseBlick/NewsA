@@ -29,6 +29,7 @@ class CliApp:
         self.display = display or InfoDisplay()
         self.service = service or NewsService()
         self.interface = interface or Interface()
+
         
     def navigate_news_pages(self) -> None:
         """

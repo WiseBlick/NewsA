@@ -27,7 +27,7 @@ class NewsService:
     Acts as an intermediary between the raw API client and the application,
     ensuring consistent data processing and presentation.
     """
-    
+
     def __init__(
         self,
         api=None,
@@ -89,6 +89,7 @@ class NewsService:
                         "pageSize": 1,
                         "page": page
                     }
+            
             self.form_query_params(**query_options)
             news = self.api.fetch_news_by_params(
                 self.endpoint_url,

@@ -10,11 +10,11 @@ from models import NewsArticle
 
 @pytest.fixture
 def cli():
-    cli = CliApp()
-
-    yield cli
-
-    cli.service.db.close()
+    return CliApp(
+        service=Mock(),
+        display=Mock(),
+        interface=Mock()
+    )
 
 @pytest.fixture
 def sample_news():
@@ -41,10 +41,10 @@ def option():
 # test navigate_news_pages
 
 def test_navigate_news_pages_return_command_back(cli, sample_news):
-    cli.service.get_news = Mock(return_value=sample_news)
+    cli.service.get_news.return_value = sample_news
     cli.display_news = Mock()
-    cli.service.has_next_or_previous_page = Mock(return_value=(False, True))
-    cli.interface.get_navigation_input = Mock(return_value=config.CMD_BACK)
+    cli.service.has_next_or_previous_page.return_value = (False, True)
+    cli.interface.get_navigation_input.return_value = config.CMD_BACK
 
     cli.navigate_news_pages()
 
@@ -57,10 +57,10 @@ def test_navigate_news_pages_return_command_back(cli, sample_news):
     )
 
 def test_navigate_news_pages_return_command_save(cli, sample_news):
-    cli.service.get_news = Mock(return_value=sample_news)
+    cli.service.get_news.return_value = sample_news
     cli.display_news = Mock()
-    cli.service.has_next_or_previous_page = Mock(return_value=(False, True))
-    cli.interface.get_navigation_input = Mock(return_value=config.CMD_SAVE)
+    cli.service.has_next_or_previous_page.return_value = (False, True)
+    cli.interface.get_navigation_input.return_value = config.CMD_SAVE
     cli._handle_save_news = Mock()
 
     cli.navigate_news_pages()
@@ -75,22 +75,22 @@ def test_navigate_news_pages_return_command_save(cli, sample_news):
     cli._handle_save_news.assert_called_once()
 
 def test_navigate_news_pages_three_commands(cli, sample_news):
-    cli.service.get_news = Mock(side_effect=[
-                                                sample_news,
-                                                sample_news,
-                                                sample_news
-                                            ])
+    cli.service.get_news.side_effect = [
+        sample_news,
+        sample_news,
+        sample_news
+    ]
     cli.display_news = Mock()
-    cli.service.has_next_or_previous_page = Mock(side_effect=[
-                                                (False, True),
-                                                (True, True),
-                                                (False, True)
-                                            ])
-    cli.interface.get_navigation_input = Mock(side_effect=[
-                                                (config.CMD_NEXT),
-                                                (config.CMD_PREV),
-                                                (config.CMD_BACK)
-                                            ])
+    cli.service.has_next_or_previous_page.side_effect = [
+        (False, True),
+        (True, True),
+        (False, True)
+    ]
+    cli.interface.get_navigation_input.side_effect = [
+        (config.CMD_NEXT),
+        (config.CMD_PREV),
+        (config.CMD_BACK)
+    ]
 
     cli.navigate_news_pages()
 
@@ -108,14 +108,12 @@ def test_navigate_news_pages_three_commands(cli, sample_news):
     ])
 
 def test_navigate_news_pages_catch_response_error(cli):
-
-    cli.service.get_news = Mock(
-        side_effect=error.StatusResponseError(
-            status="error",
-            code="apiKeyDisabled",
-            api_message="Your API key has been disabled."
-        )
+    cli.service.get_news.side_effect = error.StatusResponseError(
+        status="error",
+        code="apiKeyDisabled",
+        api_message="Your API key has been disabled."
     )
+
     cli.display_news = Mock()
 
     cli.navigate_news_pages()
@@ -123,9 +121,8 @@ def test_navigate_news_pages_catch_response_error(cli):
     cli.display_news.assert_not_called()
 
 def test_navigate_news_pages_catch_translation_error(cli):
-
-    cli.service.get_news = Mock(
-        side_effect=error.TranslationError("Unexpected export failure")
+    cli.service.get_news.side_effect = error.TranslationError(
+        "Unexpected export failure"
     )
     cli.display_news = Mock()
 
@@ -141,7 +138,6 @@ def test_run_cli_execute_scenario_and_exit(mock_validate, mock_input, cli):
     mock_validate.return_value = []
     cli.display_menu = Mock()
     mock_input.side_effect = ["7", "0"]
-    cli.display.about_project = Mock()
     cli.get_scenarios = Mock(return_value=(
         "About project",
         cli.display.about_project
@@ -192,10 +188,7 @@ def test_get_scenarios_return_none(cli):
 # test run_random_news_scenario
 
 def test_run_random_news_scenario_catch_limit_query_error(cli):
-    cli.service.check_usage_limits = Mock(
-        side_effect=error.LimitQueryError()
-    )
-    cli.service.fetch_random_news = Mock()
+    cli.service.check_usage_limits.side_effect=error.LimitQueryError()
     cli.display_news = Mock()
 
     cli.run_random_news_scenario()
@@ -205,8 +198,7 @@ def test_run_random_news_scenario_catch_limit_query_error(cli):
     cli.display_news.assert_not_called()
 
 def test_run_random_news_scenario_success(cli, sample_news):
-    cli.service.check_usage_limits = Mock()
-    cli.service.fetch_random_news = Mock(return_value=sample_news)
+    cli.service.fetch_random_news.return_value = sample_news
     cli.display_news = Mock()
     cli.run_random_news_scenario()
 
@@ -217,11 +209,9 @@ def test_run_random_news_scenario_success(cli, sample_news):
 # test run_top_news
 
 def test_run_top_news_success(cli):
-    cli.service.check_usage_limits = Mock()
-    cli.interface.ask_category = Mock(return_value="business")
-    cli.interface.ask_pagesize = Mock(return_value=8)
-    cli.interface.ask_country = Mock(return_value="us")
-    cli.service.create_query = Mock()
+    cli.interface.ask_category.return_value = "business"
+    cli.interface.ask_pagesize.return_value = 8
+    cli.interface.ask_country.return_value = "us"
     cli.navigate_news_pages = Mock()
 
     cli.run_top_news()
@@ -239,13 +229,7 @@ def test_run_top_news_success(cli):
     cli.navigate_news_pages.assert_called_once()
 
 def test_run_top_news_catch_limit_query_error(cli):
-    cli.service.check_usage_limits = Mock(
-        side_effect=error.LimitQueryError()
-    )
-    cli.interface.ask_category = Mock()
-    cli.interface.ask_pagesize = Mock()
-    cli.interface.ask_country = Mock()
-    cli.service.create_query = Mock()
+    cli.service.check_usage_limits.side_effect = error.LimitQueryError()
     cli.navigate_news_pages = Mock()
 
     cli.run_top_news()
@@ -260,12 +244,10 @@ def test_run_top_news_catch_limit_query_error(cli):
 # test run_keyword_top_news
 
 def test_run_keyword_top_news_success(cli):
-    cli.service.check_usage_limits = Mock()
-    cli.interface.ask_keyword = Mock(return_value="b1t")
-    cli.interface.ask_category = Mock(return_value="business")
-    cli.interface.ask_pagesize = Mock(return_value=8)
-    cli.interface.ask_country = Mock(return_value="us")
-    cli.service.create_query = Mock()
+    cli.interface.ask_keyword.return_value = "b1t"
+    cli.interface.ask_category.return_value = "business"
+    cli.interface.ask_pagesize.return_value = 8
+    cli.interface.ask_country.return_value = "us"
     cli.navigate_news_pages = Mock()
 
     cli.run_keyword_top_news()
@@ -285,14 +267,7 @@ def test_run_keyword_top_news_success(cli):
     cli.navigate_news_pages.assert_called_once()
 
 def test_run_keyword_top_news_catch_limit_query_error(cli):
-    cli.service.check_usage_limits = Mock(
-        side_effect=error.LimitQueryError()
-    )
-    cli.interface.ask_keyword = Mock()
-    cli.interface.ask_category = Mock()
-    cli.interface.ask_pagesize = Mock()
-    cli.interface.ask_country = Mock()
-    cli.service.create_query = Mock()
+    cli.service.check_usage_limits.side_effect=error.LimitQueryError()
     cli.navigate_news_pages = Mock()
 
     cli.run_keyword_top_news()
@@ -308,14 +283,12 @@ def test_run_keyword_top_news_catch_limit_query_error(cli):
 # test run_everything_news
 
 def test_run_everything_news_success(cli):
-    cli.service.check_usage_limits = Mock()
-    cli.interface.ask_keyword = Mock(return_value="b1t")
-    cli.interface.ask_language = Mock(return_value="en")
-    cli.interface.ask_pagesize = Mock(return_value=8)
-    cli.interface.ask_sorted_by = Mock(return_value="publishedAt")
-    cli.interface.ask_date_range = Mock(return_value="2d")
+    cli.interface.ask_keyword.return_value = "b1t"
+    cli.interface.ask_language.return_value = "en"
+    cli.interface.ask_pagesize.return_value = 8
+    cli.interface.ask_sorted_by.return_value = "publishedAt"
+    cli.interface.ask_date_range.return_value = "2d"
     cli.ask_date_from_and_to = Mock()
-    cli.service.create_query = Mock()
     cli.navigate_news_pages = Mock()
 
     cli.run_everything_news()
@@ -338,16 +311,7 @@ def test_run_everything_news_success(cli):
     cli.navigate_news_pages.assert_called_once()
 
 def test_run_everything_news_catch_limit_query_error(cli):
-    cli.service.check_usage_limits = Mock(
-        side_effect=error.LimitQueryError()
-    )
-    cli.interface.ask_keyword = Mock()
-    cli.interface.ask_language = Mock()
-    cli.interface.ask_pagesize = Mock()
-    cli.interface.ask_sorted_by = Mock()
-    cli.interface.ask_date_range = Mock()
-    cli.interface.ask_date_from_and_to = Mock()
-    cli.service.create_query = Mock()
+    cli.service.check_usage_limits.side_effect=error.LimitQueryError()
     cli.navigate_news_pages = Mock()
 
     cli.run_everything_news()
@@ -381,16 +345,12 @@ def test_run_everything_news_custom_date_range(cli):
                     "from_date": "2026-07-28",
                     "to_date": "2026-07-30",
                 }
-    cli.service.check_usage_limits = Mock()
-    cli.interface.ask_keyword = Mock(return_value="b1t")
-    cli.interface.ask_language = Mock(return_value="en")
-    cli.interface.ask_pagesize = Mock(return_value=8)
-    cli.interface.ask_sorted_by = Mock(return_value="publishedAt")
-    cli.interface.ask_date_range = Mock(
-        return_value=config.DATE_RANGE_CUSTOM
-    )
+    cli.interface.ask_keyword.return_value = "b1t"
+    cli.interface.ask_language.return_value = "en"
+    cli.interface.ask_pagesize.return_value = 8
+    cli.interface.ask_sorted_by.return_value = "publishedAt"
+    cli.interface.ask_date_range.return_value=config.DATE_RANGE_CUSTOM
     cli.ask_date_from_and_to = Mock(return_value=taken_options)
-    cli.service.create_query = Mock()
     cli.navigate_news_pages = Mock()
 
     cli.run_everything_news()
@@ -417,33 +377,35 @@ def test_run_everything_news_custom_date_range(cli):
 # test show_news_from_db
 
 def test_show_news_from_db_success(cli, sample_news):
-    cli.service.load_news_from_db = Mock(return_value=sample_news)
+    cli.service.load_news_from_db.return_value = sample_news
     cli.display_news = Mock()
-    cli.interface.ask_news_action = Mock(return_value=2)
+    cli.interface.ask_news_action.return_value = 2
     cli.handle_news_action = Mock()
 
     cli.show_news_from_db()
+
     cli.service.load_news_from_db.assert_called_once()
     cli.display_news.assert_called_once_with(sample_news, display_stats=False)
     cli.interface.ask_news_action.assert_called_once()
     cli.handle_news_action.assert_called_once_with(2, sample_news)
 
 def test_show_news_from_db_no_news(cli):
-    cli.service.load_news_from_db = Mock(return_value=[])
+    cli.service.load_news_from_db.return_value = []
     cli.display_news = Mock()
-    cli.interface.ask_news_action = Mock(return_value=2)
+    cli.interface.ask_news_action.return_value = 2
     cli.handle_news_action = Mock()
 
     cli.show_news_from_db()
+
     cli.service.load_news_from_db.assert_called_once()
     cli.display_news.assert_not_called()
     cli.interface.ask_news_action.assert_not_called()
     cli.handle_news_action.assert_not_called()
 
 def test_show_news_from_db_back_to_menu(cli, sample_news):
-    cli.service.load_news_from_db = Mock(return_value=sample_news)
+    cli.service.load_news_from_db.return_value = sample_news
     cli.display_news = Mock()
-    cli.interface.ask_news_action = Mock(return_value=4)
+    cli.interface.ask_news_action.return_value = 4
     cli.handle_news_action = Mock()
 
     cli.show_news_from_db()
@@ -455,14 +417,11 @@ def test_show_news_from_db_back_to_menu(cli, sample_news):
 # test run_translated_top_news
 
 def test_run_translated_top_news_success(cli):
-    cli.service.check_usage_limits = Mock()
-    cli.interface.ask_translate_mode = Mock(return_value=1)
-    cli.interface.ask_keyword = Mock(return_value="b1t")
-    cli.interface.ask_sorted_by = Mock(return_value="publishedAt")
-    cli.interface.ask_date_range = Mock(return_value="2d")
+    cli.interface.ask_translate_mode.return_value = 1
+    cli.interface.ask_keyword.return_value = "b1t"
+    cli.interface.ask_sorted_by.return_value = "publishedAt"
+    cli.interface.ask_date_range.return_value = "2d"
     cli.ask_date_from_and_to = Mock()
-    cli.service.create_query = Mock()
-    cli.service.set_translation_options = Mock()
     cli.navigate_news_pages = Mock()
 
     cli.run_translated_top_news()
@@ -486,16 +445,7 @@ def test_run_translated_top_news_success(cli):
     cli.navigate_news_pages.assert_called_once() 
 
 def test_run_translated_top_news_catch_limit_query_error(cli):
-    cli.service.check_usage_limits = Mock(
-        side_effect=error.LimitQueryError()
-    )
-    cli.interface.ask_translate_mode = Mock()
-    cli.interface.ask_keyword = Mock()
-    cli.interface.ask_sorted_by = Mock()
-    cli.interface.ask_date_range = Mock()
-    cli.interface.ask_date_from_and_to = Mock()
-    cli.service.create_query = Mock()
-    cli.service.set_translation_options = Mock()
+    cli.service.check_usage_limits.side_effect = error.LimitQueryError()
     cli.navigate_news_pages = Mock()
 
     cli.run_translated_top_news()
@@ -527,16 +477,11 @@ def test_run_translated_top_news_custom_date_range(cli):
                     "from_date": "2026-07-28",
                     "to_date": "2026-07-30",
                 }
-    cli.service.check_usage_limits = Mock()
-    cli.interface.ask_translate_mode = Mock(return_value=1)
-    cli.interface.ask_keyword = Mock(return_value="b1t")
-    cli.interface.ask_sorted_by = Mock(return_value="publishedAt")
-    cli.interface.ask_date_range = Mock(
-        return_value=config.DATE_RANGE_CUSTOM
-    )
+    cli.interface.ask_translate_mode.return_value = 1
+    cli.interface.ask_keyword.return_value = "b1t"
+    cli.interface.ask_sorted_by.return_value = "publishedAt"
+    cli.interface.ask_date_range.return_value = config.DATE_RANGE_CUSTOM
     cli.ask_date_from_and_to = Mock(return_value=taken_options)
-    cli.service.create_query = Mock()
-    cli.service.set_translation_options = Mock()
     cli.navigate_news_pages = Mock()
 
     cli.run_translated_top_news()
@@ -564,8 +509,7 @@ def test_run_translated_top_news_custom_date_range(cli):
 @patch("builtins.print")
 def test_handle_news_action_success(mock_print, cli, sample_news):
     cli.service.total_results = 20
-    cli.display.news_action = Mock(return_value=("message", "log_message"))
-    cli.service.execute_news_action = Mock()
+    cli.display.news_action.return_value = ("message", "log_message")
 
     cli.handle_news_action(1, sample_news)
 
@@ -576,8 +520,8 @@ def test_handle_news_action_success(mock_print, cli, sample_news):
 @patch("builtins.print")
 def test_handle_news_action_catch_export_error(mock_print, cli, sample_news):
     cli.service.total_results = 20
-    cli.display.news_action = Mock(return_value=("message", "log_message"))
-    cli.service.execute_news_action = Mock(side_effect=error.ExportError("e"))
+    cli.display.news_action.return_value = ("message", "log_message")
+    cli.service.execute_news_action.side_effect = error.ExportError("e")
 
     cli.handle_news_action(1, sample_news)
 
@@ -588,9 +532,9 @@ def test_handle_news_action_catch_export_error(mock_print, cli, sample_news):
 # test ask_date_from_and_to
 
 def test_ask_date_from_and_to_success(cli, option):
-    cli.interface.ask_date_from = Mock(return_value="2026-08-01")
-    cli.interface.ask_date_to = Mock(return_value="2026-08-03")
-    cli.service.format_date = Mock(side_effect=["2026-08-01", "2026-08-03"])
+    cli.interface.ask_date_from.return_value = "2026-08-01"
+    cli.interface.ask_date_to.return_value = "2026-08-03"
+    cli.service.format_date.side_effect = ["2026-08-01", "2026-08-03"]
 
     cli.ask_date_from_and_to(option)
 
@@ -601,13 +545,9 @@ def test_ask_date_from_and_to_success(cli, option):
     assert option["to_date"] == "2026-08-03"
 
 def test_ask_date_from_and_to_retry_when_edit_from_selected(cli, option):
-    cli.interface.ask_date_from = Mock(
-        side_effect=["2026-08-01", "2026-07-20"]
-    )
-    cli.interface.ask_date_to = Mock(
-        side_effect=[config.EDIT_FROM, "2026-08-03"]
-    )
-    cli.service.format_date = Mock(side_effect=["2026-07-20", "2026-08-03"])
+    cli.interface.ask_date_from.side_effect = ["2026-08-01", "2026-07-20"]
+    cli.interface.ask_date_to.side_effect = [config.EDIT_FROM, "2026-08-03"]
+    cli.service.format_date.side_effect = ["2026-07-20", "2026-08-03"]
 
     cli.ask_date_from_and_to(option)
 

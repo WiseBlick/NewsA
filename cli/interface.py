@@ -10,10 +10,13 @@ from .info_display import InfoDisplay
 
 class Interface:
 
-
-    def __init__(self):
-        self.display = InfoDisplay()
-        self.parser = InputParser()
+    def __init__(
+        self,
+        display=None,
+        parser=None
+    ):
+        self.display = display or InfoDisplay()
+        self.parser = parser or InputParser()
 
     def ask_and_validate(
             self, prompt_text: str, parser_name: Callable[[str], Any]
