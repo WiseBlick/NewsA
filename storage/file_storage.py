@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import config
-from cli import error
+from cli import exceptions
 from models import DailyStats, NewsArticle
 
 logger = logging.getLogger(__name__)
@@ -65,7 +65,7 @@ class FileStorage:
             "News is save in file",
             "Error: Failed to save news in file"
         ):
-            raise error.ExportError("Export in json file failed")
+            raise exceptions.ExportError("Export in json file failed")
     
     def get_data_from_file(
             self, file_name: Path | None = None
@@ -157,5 +157,5 @@ class FileStorage:
                 writer.writeheader()
                 writer.writerows(articles_dict)
         except (OSError, TypeError, ValueError) as e:
-            raise error.ExportError("CSV export failed") from e
+            raise exceptions.ExportError("CSV export failed") from e
             

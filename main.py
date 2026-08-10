@@ -7,7 +7,7 @@ from typing import Any
 
 import config
 from backend.service import NewsService
-from cli import error
+from cli import exceptions
 from cli.info_display import InfoDisplay
 from cli.interface import Interface
 from models import NewsArticle
@@ -40,8 +40,8 @@ class CliApp:
         while True:
             try:
                 news = self.service.get_news(navigation_command)
-            except error.ResponseError as e:
-                if isinstance(e, error.StatusResponseError):
+            except exceptions.ResponseError as e:
+                if isinstance(e, exceptions.StatusResponseError):
                     logger.warning(
                         "NewsAPI error: status=%s code=%s message=%s",
                         e.status, e.code, e.api_message,
@@ -53,7 +53,7 @@ class CliApp:
                     )
                 print(e)
                 return
-            except error.TranslationError as e:
+            except exceptions.TranslationError as e:
                 logger.warning("e. Response: %s", e.details)
                 print(e)
                 return
@@ -215,7 +215,7 @@ class CliApp:
         """Run scenario for fetching and displaying random news articles."""
         try:
             self.service.check_usage_limits()
-        except error.LimitQueryError as e:
+        except exceptions.LimitQueryError as e:
             logger.warning(e)
             print(e)
             return
@@ -231,7 +231,7 @@ class CliApp:
         """Run scenario for fetching top news."""
         try:
             self.service.check_usage_limits()
-        except error.LimitQueryError as e:
+        except exceptions.LimitQueryError as e:
             logger.warning(e)
             print(e)
             return
@@ -259,7 +259,7 @@ class CliApp:
         """Run scenario for fetching top news by keyword."""
         try:
             self.service.check_usage_limits()
-        except error.LimitQueryError as e:
+        except exceptions.LimitQueryError as e:
             logger.warning(e)
             print(e)
             return
@@ -285,7 +285,7 @@ class CliApp:
         """Run scenario to fetch all news articles by keyword"""
         try:
             self.service.check_usage_limits()
-        except error.LimitQueryError as e:
+        except exceptions.LimitQueryError as e:
             logger.info(e)
             print(e)
             return
@@ -339,7 +339,7 @@ class CliApp:
 
         try:
             self.service.check_usage_limits(translator=True)
-        except (error.LimitQueryError, error.LimitTranslatorError) as e:
+        except (exceptions.LimitQueryError, exceptions.LimitTranslatorError) as e:
             logger.info(e)
             print(e)
             return
@@ -376,7 +376,7 @@ class CliApp:
             print(message)
             logger.info(log_message)
             return
-        except error.ExportError as e:
+        except exceptions.ExportError as e:
             print(str(e))
             logger.warning(
                 "Failed to export news in file: %s",

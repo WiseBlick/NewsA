@@ -4,7 +4,7 @@ import requests
 from deep_translator import MyMemoryTranslator
 
 import config
-from cli import error
+from cli import exceptions
 from models import NewsArticle
 
 logger = logging.getLogger(__name__)
@@ -61,7 +61,7 @@ class TranslatorService:
                 logger.exception(
                     "Unexpected translation error"
                 )
-                raise error.TranslationError(str(e)) from e
+                raise exceptions.TranslationError(str(e)) from e
             
             for article, translated in zip(news, translated_values):
                 setattr(article, key, translated)

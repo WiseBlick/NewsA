@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Any
 
 from backend.input_parser import InputParser
-from cli import error
+from cli import exceptions
 
 from .info_display import InfoDisplay
 
@@ -29,7 +29,7 @@ class Interface:
             user_input = input(prompt_text).strip()
             try:
                 valid_input = parser_name(user_input)
-            except error.ValidationError as e:
+            except exceptions.ValidationError as e:
                 self.show_error(e)
                 continue
             

@@ -2,7 +2,7 @@ from unittest.mock import Mock, call, patch
 
 import pytest
 
-from cli import error
+from cli import exceptions
 from cli.interface import Interface
 
 
@@ -29,7 +29,7 @@ def test_ask_and_validate_catch_validation_error(mock_input, interface):
     mock_input.side_effect = ["s", "1"]
 
     interface.parser.category.side_effect = [
-        error.ValidationError("message"),
+        exceptions.ValidationError("message"),
         1
     ]
     interface.show_error = Mock()

@@ -6,7 +6,7 @@ from unittest.mock import ANY, Mock, patch
 import pytest
 
 import config
-from cli import error
+from cli import exceptions
 from models import NewsArticle
 from storage.file_storage import FileStorage
 
@@ -135,9 +135,9 @@ def test_export_to_json_with_file_name(file_storage, sample_news):
 
 def test_export_to_json_raise_export_error(file_storage, sample_news):
     file_storage.save_to_json_file = Mock(
-        side_effect=error.ExportError("Export failed!")
+        side_effect=exceptions.ExportError("Export failed!")
     )
-    with pytest.raises(error.ExportError):
+    with pytest.raises(exceptions.ExportError):
         file_storage.export_to_json(sample_news, "filename")
 
 # test get_data_from_file
@@ -294,5 +294,5 @@ def test_export_to_csv_raise_export_error(
 ):
     file_path = tmp_path / "file.csv"
     mock_open.side_effect = PermissionError("No permission")
-    with pytest.raises(error.ExportError):
+    with pytest.raises(exceptions.ExportError):
         file_storage.export_to_csv(sample_news, file_path)

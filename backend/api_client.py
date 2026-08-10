@@ -2,7 +2,7 @@ from typing import Any
 
 import requests
 
-from cli import error
+from cli import exceptions
 from models import QueryParams
 
 
@@ -33,19 +33,19 @@ class NewsAPI:
             requests.exceptions.Timeout,
             requests.exceptions.ConnectionError,
         ) as e:
-            raise error.NetworkError(str(e)) from e
+            raise exceptions.NetworkError(str(e)) from e
 
 
         try:
             response.raise_for_status()
         except requests.exceptions.HTTPError as e:
-            raise error.APIError(str(e)) from e
+            raise exceptions.APIError(str(e)) from e
 
 
         try:
             response_data = response.json()
         except requests.exceptions.JSONDecodeError as e:
-            raise error.ResponseFormatError(
+            raise exceptions.ResponseFormatError(
                 "Invalid JSON response"
             ) from e
         return response_data

@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from typing import Any, cast
 
 import config
-from cli import error
+from cli import exceptions
 from models import DailyStats, NewsArticle, QueryParams
 from storage.database import NewsStorage
 from storage.file_storage import FileStorage
@@ -72,10 +72,10 @@ class NewsService:
         """Check daily query and translator character limits."""
 
         if self.file_storage.is_full_limit_query():
-            raise error.LimitQueryError()
+            raise exceptions.LimitQueryError()
         
         if translator and self.file_storage.is_full_limit_translator():
-            raise error.LimitTranslatorError()
+            raise exceptions.LimitTranslatorError()
 
     def fetch_random_news(self) -> list[NewsArticle]:
         """Fetch three random news articles from different categories."""
@@ -147,12 +147,12 @@ class NewsService:
         endpoint = query_params.get("endpoint")
 
         if not endpoint:
-            raise error.InvalidEndpointError(endpoint)
+            raise exceptions.InvalidEndpointError(endpoint)
 
         try:
             return config.ENDPOINTS[endpoint]
         except KeyError:
-            raise error.InvalidEndpointError(endpoint)
+            raise exceptions.InvalidEndpointError(endpoint)
         
     def normalize_pagesize(self, user_pagesize: int) -> int:
         calculated = math.ceil(
@@ -229,7 +229,7 @@ class NewsService:
         """
         pack_news = self.load_news()
         if not pack_news:
-            raise error.InvalidResponseError(pack_news)
+            raise exceptions.InvalidResponseError(pack_news)
         
         if self.translate_mode:
             pack_news, chars_count = self.translator.translate_by_key(
@@ -278,14 +278,14 @@ class NewsService:
         Validate NewsAPI response and raise appropriate errors
         """
         if not news:
-            raise error.InvalidResponseError(news)
+            raise exceptions.InvalidResponseError(news)
         if news.get("status") == "error":
             status = news.get("status")
             code = news.get("code")
             api_message = news.get("message")
-            raise error.StatusResponseError(status, code, api_message)
+            raise exceptions.StatusResponseError(status, code, api_message)
         if news.get("totalResults", 0) == 0:
-            raise error.TotalResultsError(news.get("totalResults", 0))
+            raise exceptions.TotalResultsError(news.get("totalResults", 0))
         return news
 
     def process_news_response(

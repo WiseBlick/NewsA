@@ -4,7 +4,7 @@ import pytest
 
 import config
 from backend.input_parser import InputParser
-from cli import error
+from cli import exceptions
 from models import Option
 
 
@@ -25,21 +25,21 @@ def test_validate_choice_raises_not_a_number_error(parser):
     user_input = "abc"
     start = 1
     end = 5
-    with pytest.raises(error.NotANumberError):
+    with pytest.raises(exceptions.NotANumberError):
         parser.validate_choice(user_input, start, end)
 
 def test_validate_choice_raises_wrong_range_when_below_min(parser):
     user_input = "0"
     start = 1
     end = 5
-    with pytest.raises(error.WrongRangeError):
+    with pytest.raises(exceptions.WrongRangeError):
         parser.validate_choice(user_input, start, end)
     
 def test_validate_choice_raises_wrong_range_when_above_max(parser):
     user_input = "6"
     start = 1
     end = 5
-    with pytest.raises(error.WrongRangeError):
+    with pytest.raises(exceptions.WrongRangeError):
         parser.validate_choice(user_input, start, end)
 
 # test for category
@@ -68,12 +68,12 @@ def test_clean_query_returns_removes_space(parser):
 
 def test_clean_query_raises_empty_keyword(parser):
     user_input = ""
-    with pytest.raises(error.EmptyKeywordError):
+    with pytest.raises(exceptions.EmptyKeywordError):
         parser.clean_query(user_input)
 
 def test_clean_query_when_special_characters(parser):
     user_input = "$#% ^#"
-    with pytest.raises(error.EmptyKeywordError):
+    with pytest.raises(exceptions.EmptyKeywordError):
         parser.clean_query(user_input)
 
 # test pagesize
@@ -125,7 +125,7 @@ def test_date_from_returns_correct_date(parser):
 
 def test_date_from_raises_invalid_date_range(parser):
     user_input = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    with pytest.raises(error.InvalidDateRangeError):
+    with pytest.raises(exceptions.InvalidDateRangeError):
         parser.date_from(user_input)
 
 # test _parse_date_to
@@ -151,25 +151,25 @@ def test_date_to_returns_correct_date(parser):
 def test_date_to_invalid_range_today(parser):
     user_input = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     date_from = datetime.now(timezone.utc)
-    with pytest.raises(error.InvalidDateRangeError):
+    with pytest.raises(exceptions.InvalidDateRangeError):
         parser.date_to(user_input, date_from)
 
 def test_date_to_invalid_range_tomorrow(parser):
     user_input = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     date_from = datetime.now(timezone.utc) + timedelta(days=1)
-    with pytest.raises(error.InvalidDateRangeError):
+    with pytest.raises(exceptions.InvalidDateRangeError):
         parser.date_to(user_input, date_from)
 
 # test parse_iso_date
 
 def test_parse_iso_date_raises_invalid_date_format(parser):
     user_input = "2026.07.20"
-    with pytest.raises(error.InvalidDateFormatError):
+    with pytest.raises(exceptions.InvalidDateFormatError):
         parser.parse_iso_date(user_input)
 
 def test_parse_iso_date_format_no_characters(parser):
     user_input = ""
-    with pytest.raises(error.InvalidDateFormatError):
+    with pytest.raises(exceptions.InvalidDateFormatError):
         parser.parse_iso_date(user_input)
 
 # test choice_action
@@ -189,7 +189,7 @@ def test_translate_returns_integer(parser):
 # test check_blocked
 
 def test_check_blocked_raises_blocked_error(parser):
-    with pytest.raises(error.BlockedError):
+    with pytest.raises(exceptions.BlockedError):
         parser.check_blocked(Option("ru", "Russia", True), "country")
 
 # test navigation
@@ -226,19 +226,19 @@ def test_navigation_raise_invalid_option_previous(parser):
     user_input = config.CMD_PREV
     prev_page = False
     next_page = False
-    with pytest.raises(error.InvalidOptionError):
+    with pytest.raises(exceptions.InvalidOptionError):
         parser.navigation(user_input, prev_page, next_page)
 
 def test_navigation_raise_invalid_option_next(parser):
     user_input = config.CMD_NEXT
     prev_page = False
     next_page = False
-    with pytest.raises(error.InvalidOptionError):
+    with pytest.raises(exceptions.InvalidOptionError):
         parser.navigation(user_input, prev_page, next_page)
 
 def test_navigation_raise_invalid_option_not_command(parser):
     user_input = ""
     prev_page = False
     next_page = False
-    with pytest.raises(error.InvalidOptionError):
+    with pytest.raises(exceptions.InvalidOptionError):
         parser.navigation(user_input, prev_page, next_page)

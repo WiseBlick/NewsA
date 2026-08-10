@@ -3,7 +3,7 @@ from unittest.mock import Mock, call
 import pytest
 import requests
 
-from cli import error
+from cli import exceptions
 from models import NewsArticle
 from translation.translator_service import TranslatorService
 
@@ -62,7 +62,7 @@ def test_translate_by_key_raise_translation_error_on_unexpected_error(trans):
     trans.translator.translate_batch = Mock(
         side_effect=Exception("API error")
     )
-    with pytest.raises(error.TranslationError):
+    with pytest.raises(exceptions.TranslationError):
         trans.translate_by_key(news, ["title", "description"])
 
 def test_translate_by_key_translate_batch_return_timeout_error(trans):

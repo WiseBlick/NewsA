@@ -3,7 +3,7 @@ from unittest.mock import Mock, call, patch
 import pytest
 
 import config
-from cli import error
+from cli import exceptions
 from main import CliApp
 from models import NewsArticle
 
@@ -108,7 +108,7 @@ def test_navigate_news_pages_three_commands(cli, sample_news):
     ])
 
 def test_navigate_news_pages_catch_response_error(cli):
-    cli.service.get_news.side_effect = error.StatusResponseError(
+    cli.service.get_news.side_effect = exceptions.StatusResponseError(
         status="error",
         code="apiKeyDisabled",
         api_message="Your API key has been disabled."
@@ -121,7 +121,7 @@ def test_navigate_news_pages_catch_response_error(cli):
     cli.display_news.assert_not_called()
 
 def test_navigate_news_pages_catch_translation_error(cli):
-    cli.service.get_news.side_effect = error.TranslationError(
+    cli.service.get_news.side_effect = exceptions.TranslationError(
         "Unexpected export failure"
     )
     cli.display_news = Mock()
@@ -188,7 +188,7 @@ def test_get_scenarios_return_none(cli):
 # test run_random_news_scenario
 
 def test_run_random_news_scenario_catch_limit_query_error(cli):
-    cli.service.check_usage_limits.side_effect=error.LimitQueryError()
+    cli.service.check_usage_limits.side_effect=exceptions.LimitQueryError()
     cli.display_news = Mock()
 
     cli.run_random_news_scenario()
@@ -229,7 +229,7 @@ def test_run_top_news_success(cli):
     cli.navigate_news_pages.assert_called_once()
 
 def test_run_top_news_catch_limit_query_error(cli):
-    cli.service.check_usage_limits.side_effect = error.LimitQueryError()
+    cli.service.check_usage_limits.side_effect = exceptions.LimitQueryError()
     cli.navigate_news_pages = Mock()
 
     cli.run_top_news()
@@ -267,7 +267,7 @@ def test_run_keyword_top_news_success(cli):
     cli.navigate_news_pages.assert_called_once()
 
 def test_run_keyword_top_news_catch_limit_query_error(cli):
-    cli.service.check_usage_limits.side_effect=error.LimitQueryError()
+    cli.service.check_usage_limits.side_effect=exceptions.LimitQueryError()
     cli.navigate_news_pages = Mock()
 
     cli.run_keyword_top_news()
@@ -311,7 +311,7 @@ def test_run_everything_news_success(cli):
     cli.navigate_news_pages.assert_called_once()
 
 def test_run_everything_news_catch_limit_query_error(cli):
-    cli.service.check_usage_limits.side_effect=error.LimitQueryError()
+    cli.service.check_usage_limits.side_effect=exceptions.LimitQueryError()
     cli.navigate_news_pages = Mock()
 
     cli.run_everything_news()
@@ -445,7 +445,7 @@ def test_run_translated_top_news_success(cli):
     cli.navigate_news_pages.assert_called_once() 
 
 def test_run_translated_top_news_catch_limit_query_error(cli):
-    cli.service.check_usage_limits.side_effect = error.LimitQueryError()
+    cli.service.check_usage_limits.side_effect = exceptions.LimitQueryError()
     cli.navigate_news_pages = Mock()
 
     cli.run_translated_top_news()
@@ -521,7 +521,7 @@ def test_handle_news_action_success(mock_print, cli, sample_news):
 def test_handle_news_action_catch_export_error(mock_print, cli, sample_news):
     cli.service.total_results = 20
     cli.display.news_action.return_value = ("message", "log_message")
-    cli.service.execute_news_action.side_effect = error.ExportError("e")
+    cli.service.execute_news_action.side_effect = exceptions.ExportError("e")
 
     cli.handle_news_action(1, sample_news)
 

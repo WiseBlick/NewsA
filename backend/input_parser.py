@@ -2,7 +2,7 @@ import re
 from datetime import datetime, timezone
 
 import config
-from cli import error
+from cli import exceptions
 from models import Option
 
 
@@ -18,10 +18,10 @@ class InputParser:
         try:
             choice = int(user_input)
         except ValueError:
-            raise error.NotANumberError()
+            raise exceptions.NotANumberError()
         
         if not start <= choice <= end:
-            raise error.WrongRangeError(start, end)
+            raise exceptions.WrongRangeError(start, end)
         return choice
     
     def category(self, user_input: str) -> str:
@@ -38,7 +38,7 @@ class InputParser:
         cleared_text = re.sub(r"[^a-zA-Z0-9а-яА-Я\s]", "", cleared_text)
         cleared_text = cleared_text.strip()
         if not cleared_text:
-            raise error.EmptyKeywordError()
+            raise exceptions.EmptyKeywordError()
         return cleared_text
     
     def pagesize(self, user_input: str) -> int:
@@ -88,7 +88,7 @@ class InputParser:
         """Validate and parse the 'from' date."""
         formatted_date = self.parse_iso_date(user_input)
         if formatted_date.date() >= datetime.now(timezone.utc).date():
-            raise error.InvalidDateRangeError()
+            raise exceptions.InvalidDateRangeError()
         return formatted_date
     
     def _parse_date_to(
@@ -102,7 +102,7 @@ class InputParser:
         """Return parsed date if valid, else False"""
         formatted_date = self.parse_iso_date(user_input)
         if formatted_date < date_from:
-            raise error.InvalidDateRangeError()
+            raise exceptions.InvalidDateRangeError()
         return formatted_date
 
     def parse_iso_date(self, user_input: str) -> datetime:
@@ -113,7 +113,7 @@ class InputParser:
                 datetime.fromisoformat(user_input).replace(tzinfo=timezone.utc)
             )
         except (ValueError, TypeError):
-            raise error.InvalidDateFormatError()
+            raise exceptions.InvalidDateFormatError()
     
     def choice_action(self, user_input: str) -> int:
         """Validate delete option (1 or 4)"""
@@ -132,7 +132,7 @@ class InputParser:
     def check_blocked(self, option: Option, parameter_name: str) -> None:
         """Check if country is blocked"""
         if option.blocked:
-            raise error.BlockedError(option.name, parameter_name)
+            raise exceptions.BlockedError(option.name, parameter_name)
 
     def navigation(
               self, user_input: str,
@@ -154,5 +154,5 @@ class InputParser:
         if is_page_command or is_menu_command:
             return user_input
         else:
-            raise error.InvalidOptionError
+            raise exceptions.InvalidOptionError
         

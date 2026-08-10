@@ -5,7 +5,7 @@ import requests
 
 import config
 from backend.api_client import NewsAPI
-from cli import error
+from cli import exceptions
 
 
 @pytest.fixture
@@ -43,7 +43,7 @@ def test_fetch_news_by_params_raise_timeout(mock_requests, api):
         "endpoint": "top_news"
     }
     mock_requests.side_effect = requests.exceptions.Timeout()
-    with pytest.raises(error.NetworkError):
+    with pytest.raises(exceptions.NetworkError):
         api.fetch_news_by_params(config.ENDPOINTS["top_news"], api_params)
 
 @patch("backend.api_client.requests.get")
@@ -54,7 +54,7 @@ def test_fetch_news_by_params_raise_connction_error(mock_requests, api):
         "endpoint": "top_news"
     }
     mock_requests.side_effect = requests.exceptions.ConnectionError()
-    with pytest.raises(error.NetworkError):
+    with pytest.raises(exceptions.NetworkError):
         api.fetch_news_by_params(config.ENDPOINTS["top_news"], api_params)
 
 @patch("backend.api_client.requests.get")
@@ -70,7 +70,7 @@ def test_fetch_news_by_params_raise_api_error(mock_requests, api):
         requests.exceptions.HTTPError()
     )
     api._convert_to_api_params_keys = Mock(return_value=api_params)
-    with pytest.raises(error.APIError):
+    with pytest.raises(exceptions.APIError):
         api.fetch_news_by_params(config.ENDPOINTS["top_news"], api_params)
 
 @patch("backend.api_client.requests.get")
@@ -88,7 +88,7 @@ def test_fetch_news_by_params_raise_response_format_error(mock_requests, api):
                 0
             )
     api._convert_to_api_params_keys = Mock(return_value=api_params)
-    with pytest.raises(error.ResponseFormatError):
+    with pytest.raises(exceptions.ResponseFormatError):
         api.fetch_news_by_params(config.ENDPOINTS["top_news"], api_params)
 
         

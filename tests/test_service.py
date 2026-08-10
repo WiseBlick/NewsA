@@ -7,7 +7,7 @@ import pytest
 import config
 from backend.api_client import NewsAPI
 from backend.service import NewsService
-from cli import error
+from cli import exceptions
 from storage.database import NewsStorage
 from storage.file_storage import FileStorage
 from storage.news_buffer import NewsBuffer
@@ -28,13 +28,13 @@ def service():
 
 def test_check_usage_limits_raise_limit_query(service):
     service.file_storage.is_full_limit_query.return_value = True
-    with pytest.raises(error.LimitQueryError):
+    with pytest.raises(exceptions.LimitQueryError):
         service.check_usage_limits(True)
 
 def test_check_usage_limits_raise_limit_translator(service):
     service.file_storage.is_full_limit_query.return_value = False
     service.file_storage.is_full_limit_translator.return_value = True
-    with pytest.raises(error.LimitTranslatorError):
+    with pytest.raises(exceptions.LimitTranslatorError):
         service.check_usage_limits(True)
 
 def test_check_usage_limits_passes_when_translator_false(service): # написати нормальний хід
@@ -204,14 +204,14 @@ def test_get_endpoint_url_return_endpoint(service):
 
 def test_get_endpoint_url_raise_value_error_no_endpoint(service):
     query_params = {}
-    with pytest.raises(error.InvalidEndpointError):
+    with pytest.raises(exceptions.InvalidEndpointError):
         service.get_endpoint_url(query_params)
 
 def test_get_endpoint_url_raise_value_error_invalid_endpoint(service):
     query_params = {
             "endpoint": "top_new"
         }
-    with pytest.raises(error.InvalidEndpointError):
+    with pytest.raises(exceptions.InvalidEndpointError):
         service.get_endpoint_url(query_params)
 
 # test normalize_pagesize
@@ -367,7 +367,7 @@ def test_get_news_from_api_return_translated_news(service):
 
 def test_get_news_from_api_raise_invalid_response(service):
     service.load_news = Mock(return_value=[])
-    with pytest.raises(error.InvalidResponseError):
+    with pytest.raises(exceptions.InvalidResponseError):
         service.get_news_from_api()
 
 # test load_news
@@ -416,12 +416,12 @@ def test_validate_response_raise_status_error(service):
     news = {
         "status": "error"
     }
-    with pytest.raises(error.StatusResponseError):
+    with pytest.raises(exceptions.StatusResponseError):
         service.validate_response(news)
 
 def test_validate_response_raise_invalid_response(service):
     news = {}
-    with pytest.raises(error.InvalidResponseError):
+    with pytest.raises(exceptions.InvalidResponseError):
         service.validate_response(news) 
 
 def test_validate_response_raise_status_response(service):
@@ -429,7 +429,7 @@ def test_validate_response_raise_status_response(service):
         "status": "error",
         "totalResults": 0
     }
-    with pytest.raises(error.StatusResponseError):
+    with pytest.raises(exceptions.StatusResponseError):
         service.validate_response(news)
 
 def test_validate_response_raise_total_result(service):
@@ -437,7 +437,7 @@ def test_validate_response_raise_total_result(service):
         "status": "ok",
         "totalResults": 0
     }
-    with pytest.raises(error.TotalResultsError):
+    with pytest.raises(exceptions.TotalResultsError):
         service.validate_response(news)
 
 # test process_news_response
